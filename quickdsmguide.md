@@ -56,16 +56,16 @@ where ``Nhat`` is the per-segment abundance and the offset is now ``2*width*l`` 
 
 ``obsdata`` - observation data frame must have the following columns
  * ``object`` - object id
- * ``segment.id`` - the segment the observation occurred in
- * ``group.size`` - group size for the observation
+ * ``Sample.Label`` - the segment the observation occurred in
+ * ``size`` - the size of each observed group (i.e. 1 for individuals)
  * ``distance`` - perpendicular/radial distance to observation
 
 ``segdata`` - the data for the segments is a data.frame() with the following columns
  * ``x`` - centreline of the transect (i.e. "across the transect")
  * ``y`` - centre in the direction of the transect (i.e. "up/down")
  * ``Effort`` - the effort expended
- * ``transect.id`` - identifier for the transect this segment is in
- * ``segment.id`` - identifier for the segment (unique!)
+ * ``Transect.Label`` - identifier for the transect this segment is in
+ * ``Sample.Label`` - identifier for the segment (unique!)
  * ``esw`` - effective strip width... ?
          ONLY IF WE HAVE NO INDIVIDUAL LEVEL COVARS! -- is this true??
 
