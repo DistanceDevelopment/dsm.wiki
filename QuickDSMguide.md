@@ -6,7 +6,7 @@ This guide should serve as a quick introduction to the `dsm` package. The packag
 
 The basic principle is: use a generalized additive model (GAM) to create a smooth of spatial location (along with any other environmental covariates you like) where some of the information from a distance sampling analysis of the data is incorporated (via either an offset or by setting the response to be an estimate of the abundance in a cell). More information on the possible models is given below. 
 
-It's assumed you've read [Hedley and Buckland (2004)](A LINK) and you're relatively comfortable with the material in it. 
+It's assumed you've read Hedley and Buckland (2004) and you're relatively comfortable with the material in it. 
 
 Through this document it's assumed that the spatial covariates are called `x` ad `y`. Throughout R-like syntax is used, so, for example `s()` indicates a smooth function so `s(x,y)` is a bivariate smooth of spatial location.
 
@@ -17,9 +17,7 @@ In order to model the data, line transects must be "cut" up into _segments_. The
 
 ## Possible analyses
 
-This section lists the possible models, giving their formulae (in `R` style). The model that can be fitted depends on the data collected.
-
-NEED TO TALK ABOUT GROUPS HERE!
+This section lists the possible models, giving their formulae (in `R` style). The model that can be fitted depends on the data collected. Responses can be individuals or groups and (provided group size can be estimated) the group analysis can be used to find abundance of individuals.
 
 ### Count data - `indiv` and `group`
 
@@ -66,8 +64,6 @@ where `Nhat` is the per-segment abundance and the offset is now ``2*width*l`` in
     * `Sample.Label` - identifier for the segment (unique!)
     * any other environmental covariates that are required
 
-The `data.frame`
-
 ## Fitting the models
 
 Fitting a simple model with `dsm.fit()` is pretty straight-forward. The required arguments that _must_ be supplied:
@@ -78,7 +74,12 @@ Fitting a simple model with `dsm.fit()` is pretty straight-forward. The required
  * `obsdata` - observation level data, as detailed above.
  * `segdata` - segment level data, as detailed above.
 
-An example of an analysis can be found on this wiki at [MexicoDolphins](MexicoDolphins).
+An example of an analysis can be found on this wiki at [mexico-analysis](mexico-analysis).
 
+## References
 
+Hedley, S.L. & Buckland, S.T. (2004) _Spatial models for line transect sampling_. Journal of Agricultural, Biological, and Environmental Statistics, 9, 181–199.
 
+Buckland, S.T., Anderson, D., Burnham, K.P., Laake, J.L., Borchers, D.L. & Thomas, L. (2001) _Introduction to Distance Sampling_. Oxford University Press.
+
+Buckland, S.T., Anderson, D., Burnham, K.P., Laake, J.L., Borchers, D.L. & Thomas, L. (2004) _Advanced Distance Sampling_. Oxford University Press.
