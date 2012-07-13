@@ -19,27 +19,28 @@ In order to model the data, line transects must be "cut" up into _segments_. The
 
 This section lists the possible models, giving their formulae (in `R` style). The model that can be fitted depends on the data collected. Responses can be individuals or groups and (provided group size can be estimated) the group analysis can be used to find abundance of individuals.
 
-### Count data - `indiv` and `group`
+### Count data
 
 Simply modelling the counts in each segment, we have:
 ``` {r}
 n ~ offset + s(x,y) + ...
 ```
-
 where `n` is the count for a cell, `s(x,y)` is explained as above and the offset is given by ``2*width*l*p`` where `width` is the truncation width, `l` is the length of the segment (assumed to all be the same length here, but that need not be the case) and `p` is the probability of detection from the distance sampling analysis (see e.g. Buckland et al (2001)). In this case the offset models the "effective area" of the segment. The `...` indicates that we could add further environmental covariates to the model (for example, bathymetry data, weather conditions or other data from a GIS).
 
+If `response="group"` then `n` will be the number of groups in the segment, if `response="indiv"` then that is individuals (in a groups analysis this will consist of multiplying up the groups by their size).
 
-### Estimated abundance - `indiv.est` and `group.est`
+### Estimated abundance
 
 If the distance sampling data have covariates (for example if the size or sex of the animal was recorded or the observer ID was recorded) then we must first use the distance sampling analysis to estimate the abundance per-segment. This is done using a Horvitz-Thompson estimator of the abundance in the segment. So the model for this is now: 
 ``` {r}
 Nhat ~ offset + s(x,y) + ...
 ```
-
 where `Nhat` is the per-segment abundance and the offset is now ``2*width*l`` in the same notation as above.
 
 
 ### Density
+
+*Documentation coming soon*
 
  group.den
  indiv.den
