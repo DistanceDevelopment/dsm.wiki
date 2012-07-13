@@ -6,24 +6,15 @@
 
 This is a `knitr` document. The source for it contains everything you need to reproduce the analysis given here (aside from the data). The most recent version of this document can always be found at [github.com/dill/mexico-data](http://github.com/dill/mexico-data) (along with the data).
 
-The data set consists of observations of dolphins off the coast of Mexico. The analysis is based on a dataset which is shipped with Distance 6.0. For convenience the data are bundled in an `R` friendly format, although all of the code necessary for creating the data from the Distance project files is available at the above URL.
+The data set consists of observations of dolphins in the Gulf of Mexico. The analysis is based on a dataset which is shipped with Distance 6.0. For convenience the data are bundled in an `R` friendly format, although all of the code necessary for creating the data from the Distance project files is available at the above URL.
 
 The intention here is to highlight the features of the `dsm` package, rather than perform a full analysis of the data. For that reason, some important steps (such as model checking) are not fully explored.
 
-Before we start, the necessary `R` libraries must be loaded:
-
+Before we start, we load some `R` libraries and set some options: 
 
 
 ```r
 library(ggplot2)
-```
-
-```
-## Find out what's changed in ggplot2 with news(Version == "0.9.1", package =
-## "ggplot2")
-```
-
-```r
 library(vcd)
 ```
 
@@ -100,13 +91,20 @@ head(segdata)
 ```
 
 ```
-##   latitude longitude Effort Transect.Label Sample.Label depth
-## 1    29.94    -86.93   13.8       19960417   19960417-1 135.0
-## 2    29.84    -86.83   14.0       19960417   19960417-2 147.7
-## 3    29.75    -86.74   14.0       19960417   19960417-3 152.1
-## 4    29.66    -86.65   13.9       19960417   19960417-4 163.8
-## 5    29.56    -86.57   13.8       19960417   19960417-5 179.7
-## 6    29.49    -86.49   13.8       19960417   19960417-6 188.5
+##   latitude longitude Effort Transect.Label Sample.Label depth      x
+## 1    29.94    -86.93  13800       19960417   19960417-1 135.0 134159
+## 2    29.84    -86.83  14000       19960417   19960417-2 147.7 143496
+## 3    29.75    -86.74  14000       19960417   19960417-3 152.1 152050
+## 4    29.66    -86.65  13900       19960417   19960417-4 163.8 161102
+## 5    29.56    -86.57  13800       19960417   19960417-5 179.7 169553
+## 6    29.49    -86.49  13800       19960417   19960417-6 188.5 176793
+##        y
+## 1 325561
+## 2 314055
+## 3 304324
+## 4 293475
+## 5 282984
+## 6 275103
 ```
 
 ```r
@@ -115,12 +113,19 @@ head(distdata)
 
 ```
 ##     object size distance Effort detected beaufort latitude longitude
-## 45      45   21   3296.6   36.3        1        4    27.73    -86.00
-## 61      61  150    929.2   17.8        1        4    26.00    -87.63
-## 63      63  125   6051.0   21.0        1        2    26.01    -87.95
-## 85      85   75   5499.7   21.8        1        1    27.50    -90.45
-## 114    114   50   7259.0   13.4        1        3    27.41    -94.99
-## 120    120   45   1454.8   20.9        1        5    26.02    -95.97
+## 45      45   21   3296.6  36300        1        4    27.73    -86.00
+## 61      61  150    929.2  17800        1        4    26.00    -87.63
+## 63      63  125   6051.0  21000        1        2    26.01    -87.95
+## 85      85   75   5499.7  21800        1        1    27.50    -90.45
+## 114    114   50   7259.0  13400        1        3    27.41    -94.99
+## 120    120   45   1454.8  20900        1        5    26.02    -95.97
+##           x       y
+## 45   228139   79258
+## 61    69199 -113083
+## 63    37046 -112197
+## 85  -210016   54208
+## 114 -658878   43337
+## 120 -764824 -111005
 ```
 
 ```r
@@ -129,12 +134,12 @@ head(obsdata)
 
 ```
 ##   object Sample.Label size distance Effort
-## 1      1   19960417-1    0        0   13.8
-## 2      2   19960417-2    0        0   14.0
-## 3      3   19960417-3    0        0   14.0
-## 4      4   19960417-4    0        0   13.9
-## 5      5   19960417-5    0        0   13.8
-## 6      6   19960417-6    0        0   13.8
+## 1      1   19960417-1    0        0  13800
+## 2      2   19960417-2    0        0  14000
+## 3      3   19960417-3    0        0  14000
+## 4      4   19960417-4    0        0  13900
+## 5      5   19960417-5    0        0  13800
+## 6      6   19960417-6    0        0  13800
 ```
 
 ```r
@@ -142,20 +147,20 @@ head(preddata)
 ```
 
 ```
-##   latitude longitude depth
-## 1    30.08    -87.58    35
-## 2    30.08    -87.42    30
-## 3    30.08    -87.25    27
-## 4    30.08    -87.08    22
-## 5    30.08    -86.92    46
-## 6    29.92    -87.75    14
+##   latitude longitude depth      x      y width height
+## 1    30.08    -87.58    35  70832 341079 32072  37065
+## 2    30.08    -87.42    30  86868 341079 32072  37065
+## 3    30.08    -87.25    27 102904 341079 32072  37065
+## 4    30.08    -87.08    22 118940 341079 32072  37065
+## 5    30.08    -86.92    46 134976 341079 32072  37065
+## 6    29.92    -87.75    14  54888 322546 32126  37065
 ```
 
 
 
 `distdata` holds the distance sampling data which will be used to fit the detection function. `segdata` holds the segment data: the transects have already been "chopped" into segments. `obsdata` holds the observations which have already been aggregated to the segments and `preddata` holds the prediction grid (which includes all the covariates that we need).
 
-Figure \ref{areawithtransects} shows the survey area with the transect lines overlaid (using data from `segdata`).
+The below figure shows the survey area with the transect lines overlaid (using data from `segdata`).
 
 
 
@@ -177,22 +182,20 @@ print(p)
 
 ### Converting units
 
-Before going any further we convert latitiude/longitude to meters. Having all of our measurements be in SI units removes the need for conversion later, making life much easier. For the survey area, we first convert to Northings and Eastings (kilometres from -88.31951 longitude, 27.01594 latitude: the centroid of the shape), then multiplying up by 1000 to get the result in metres. 
+It is important to ensure that the measurements to be used in the analysis are in compatible units, otherwise the resulting estimates will be incorrect or hard to interpret. Having all of our measurements be in SI units from the outset removes the need for conversion later, making life much easier. All of the data is already in th appropriate units (Northings and Eastings: kilometres from -88.31951 longitude, 27.01594 latitude, which is the centroid of the shape, multiplyied up by 1000 to get the result in metres). 
+
+It is also important to note that the area of the prediction cells must be included for prediction to work. Our data includes the width and height of each prediction cell and we calculate the reas as needed. See below.
+
+We give an example of converting the survey area here to show that this is a simple process:
 
 
 ```r
+# centroid
 lon0 <- -88.31951
 lat0 <- 27.01594
 
 # the dsm package has the function that we need
 library(dsm)
-```
-
-```
-## Warning: package 'mgcv' was built under R version 2.15.1
-```
-
-```r
 
 sa.tmp <- latlong2km(survey.area$longitude, survey.area$latitude, 
     lon0 = lon0, lat0 = lat0)
@@ -204,90 +207,17 @@ rm(sa.tmp)
 
 
 
-Note that we also now name the directions `x` and `y`, to avoid confusion.
+The function `latlong2km` makes this conversion simple (thanks Simon N. Wood for providing code).
 
-In the `segdata` frame, the `Effort` is recorded in kilometres, so just needs to be multiplied up. The latitude and longitude also need to be converted to metres:
+Note that use the convention that the directions are named `x` and `y`, to avoid confusion with latitude and longitude.
 
-
-```r
-segdata$Effort <- segdata$Effort * 1000
-
-seg.tmp <- latlong2km(segdata$longitude, segdata$latitude, lon0 = lon0, 
-    lat0 = lat0)
-
-segdata <- cbind(segdata, x = 1000 * seg.tmp$km.e, y = 1000 * seg.tmp$km.n)
-rm(seg.tmp)
-```
-
-
-
-
-For the `distdata` frame, only the latitude and longitude must be changed (these are only used for plotting, below):
-
-
-```r
-ds.tmp <- latlong2km(distdata$longitude, distdata$latitude, lon0 = lon0, 
-    lat0 = lat0)
-
-distdata <- cbind(distdata, x = 1000 * ds.tmp$km.e, y = 1000 * ds.tmp$km.n)
-rm(ds.tmp)
-```
-
-
-
-
-For `obsdata`, only the effort must be converted:
-
-
-```r
-obsdata$Effort <- obsdata$Effort * 1000
-```
-
-
-
-
-
-Finally for `preddata`:
-
-
-```r
-pred.tmp <- latlong2km(preddata$longitude, preddata$latitude, lon0 = lon0, 
-    lat0 = lat0)
-
-preddata <- cbind(preddata, x = 1000 * pred.tmp$km.e, y = 1000 * 
-    pred.tmp$km.n)
-rm(pred.tmp)
-
-# find the width and height of each cell for plotting and finding the
-# offset
-lr <- c(preddata$longitude - 1/6, preddata$longitude + 1/6)
-tb <- c(preddata$latitude - 1/6, preddata$latitude + 1/6)
-
-lr.tmp <- latlong2km(lr, rep(preddata$latitude, 2), lon0 = lon0, 
-    lat0 = lat0)
-tb.tmp <- latlong2km(rep(preddata$longitude, 2), tb, lon0 = lon0, 
-    lat0 = lat0)
-
-preddata$width <- 1000 * (lr.tmp$km.e[(length(preddata$latitude) + 
-    1):length(lr.tmp$km.e)] - lr.tmp$km.e[1:length(preddata$latitude)])
-preddata$height <- 1000 * (tb.tmp$km.n[(length(preddata$latitude) + 
-    1):length(tb.tmp$km.n)] - tb.tmp$km.n[1:length(preddata$latitude)])
-
-rm(lr, tb, lr.tmp, tb.tmp)
-```
-
-
-
-
-Note that as well as making calculations easier, we note that using latitude and longitude when performing spatial smoothing can be problematic when certain smoother bases are used. In particular when isotropic bases are used the non-isotropic nature of latitude and longitude is inconsistent (moving one degree in one direction is not the same as moving one degree in the other).
-
-With these quantities converted, we can now proceed to look at the data.
+Using latitude and longitude when performing spatial smoothing can be problematic when certain smoother bases are used. In particular when isotropic bases are used the non-isotropic nature of latitude and longitude is inconsistent (moving one degree in one direction is not the same as moving one degree in the other).
 
 ## Exploratory data analysis
 
 ### Distance data
 
-The top panels of Figure \ref{EDA-plots} show histograms of observed distances and group size and the bottom panels show the relationship between observed distance and observed group size, and the relationship between observed distance and Beaufort sea state. The plots show that there is some relationship between size and observed distance to be explored since as one would expect, smaller groups seem to be seen at smaller distances and larger groups further away. We can also see the effect of sea state on observed distances.
+The top panels of the below figure show histograms of observed distances and group size and the bottom panels show the relationship between observed distance and observed group size, and the relationship between observed distance and Beaufort sea state. The plots show that there is some relationship between size and observed distance to be explored since as one would expect, smaller groups seem to be seen at smaller distances and larger groups further away. We can also see the effect of sea state on observed distances.
 
 
 
@@ -333,7 +263,7 @@ par(o)
 
 ### Spatial data
 
-Looking separately at the at the spatial data without thinking about the distances, we can see the distribution of group size in space in Figure \ref{count-spatplot}. In the plot the size of the circles indicates the size of the group in the observation, we can see that there are rather large areas with no observations, which might cause our variance estimates to be rather large.
+Looking separately at the at the spatial data without thinking about the distances, we can see the distribution of group size in space in the below figure. In the plot the size of the circles indicates the size of the group in the observation, we can see that there are rather large areas with no observations, which might cause our variance estimates to be rather large.
 
 
 
@@ -366,7 +296,7 @@ p <- p + geom_tile(aes(x = x, y = y, fill = depth, width = width,
 print(p)
 ```
 
-![Plot of depth values over the survey area](mexico-figs/unnamed-chunk-9.png) 
+![Plot of depth values over the survey area](mexico-figs/unnamed-chunk-5.png) 
 
 
 Combining the above two plots yields:
@@ -385,7 +315,7 @@ p <- p + geom_point(aes(x, y, size = size), data = distdata, colour = "red",
 print(p)
 ```
 
-![Plot of depth values over the survey area with transects and observations overlaid.](mexico-figs/unnamed-chunk-10.png) 
+![Plot of depth values over the survey area with transects and observations overlaid.](mexico-figs/unnamed-chunk-6.png) 
 
 
 This plot shows that we don't seem to have many observations in the very shallow aeas near the shore. This should make us skeptical of predictions in those areas.
@@ -409,6 +339,10 @@ We can then fit a detection function with half-normal key and selecting cosine a
 
 ```r
 hn.model <- ds(distdata, max(distdata$distance), monotonicity = "strict")
+```
+
+```
+## Warning: Monotonicity constraints unnecessary with key only models.
 ```
 
 ```
@@ -466,18 +400,6 @@ hn.model <- ds(distdata, max(distdata$distance), monotonicity = "strict")
 ```
 
 ```
-## Warning: optimx: No match to available methods
-```
-
-```
-## Warning: Default method when bounds specified is L-BFGS-B to match optim()
-```
-
-```
-## Warning: unknown names in control: optimx.method
-```
-
-```
 ## No survey area information supplied, only estimating detection function.
 ```
 
@@ -492,8 +414,6 @@ summary(hn.model)
 ## Distance range         :  0  -  7847 
 ## 
 ## Model : Half-normal key function 
-## 
-## Strict monotonicity constraints were enforced.
 ## AIC   : 841.5 
 ## 
 ## Detection function parameters
@@ -528,13 +448,13 @@ The functions used to fit a spatial model can all be found in the `R` package `d
 
 ### A simple model
 
-We begin with a very simple model. We assume that the counts (of groups) in each segment are quasi-Poisson distributed and that they are a smooth function of their spatial coordinates (note that the formula is exactly as one would specify to `gam` in `mgcv`). Note that we are modelling the spatial distribution of the groups rather than individuals.
+We begin with a very simple model. `dsm` allows for the response to be either abdunace of groups (`response="group"`) or individual abundance (`response="indiv"`), here we opt for individual abundance since this is more useful. We assume that the number of individuals in each segment are quasi-Poisson distributed and that they are a smooth function of their spatial coordinates (note that the formula is exactly as one would specify to `gam` in `mgcv`). 
 
 Running the model:
 
 
 ```r
-mod1 <- dsm.fit(hn.model$ddf, response = "group", formula = ~s(x, 
+mod1 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
     y), obsdata = obsdata, segdata = segdata)
 ```
 
@@ -549,7 +469,7 @@ summary(mod1)
 ```
 ## 
 ## Summary of density surface model
-## Response :  group 
+## Response :  indiv 
 ## Offset   :  eff.area 
 ## 
 ## Summary of detection function
@@ -562,17 +482,15 @@ summary(mod1)
 ##           Estimate     SE     CV
 ## Average p   0.7488 0.0953 0.1273
 ## 
-## Strict monotonicity constraints were enforced.
-## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
-## R-sq.(adj)                           : 0.162 
-## Deviance explained                   : 40.8%
-## GCV score                          : 0.40894
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
+## R-sq.(adj)                           : 0.113 
+## Deviance explained                   :   44%
+## GCV score                          : 42.985
 ## 
 ```
 
@@ -598,7 +516,7 @@ mod1.pred <- dsm.predict(mod1, preddata, off = off.set)
 
 
 
-Figure \ref{mod1-preds} shows a map of the predicted abundance. Before plotting, we bind on the predicitons to the data used to create them:
+Below is a map of the predicted abundance. Before plotting, we bind on the predicitons to the data used to create them:
 
 
 ```r
@@ -615,7 +533,7 @@ sum(mod1.pred)
 ```
 
 ```
-## [1] 615.4
+## [1] 76512
 ```
 
 
@@ -629,10 +547,9 @@ p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod1.pred, width = width, 
     height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(1000), limits = c(0, 
-    6))
+p <- p + scale_fill_gradientn(colours = heat_hcl(1000))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
-p <- p + labs(fill = "Groups")
+p <- p + labs(fill = "Abundance")
 print(p)
 ```
 
@@ -647,7 +564,7 @@ quantile(pp$mod1.pred)
 
 ```
 ##        0%       25%       50%       75%      100% 
-## 3.851e-05 3.148e-02 1.525e-01 6.423e-01 3.445e+00 
+##   0.02172   2.62407  14.30549  63.41721 783.11917 
 ```
 
 
@@ -673,18 +590,6 @@ dsm.check(mod1)
 ## of rows [30]
 ```
 
-```
-## as.geodata: 70 replicated data locations found. 
-##  Consider using jitterDupCoords() for jittering replicated locations. 
-## WARNING: there are data at coincident or very closed locations, some of the geoR's functions may not work.
-##  Use function dup.coords() to locate duplicated coordinates.
-##  Consider using jitterDupCoords() for jittering replicated locations 
-```
-
-```
-## Warning: no non-missing arguments to max; returning -Inf
-```
-
 ![Diagnostic plots for `mod1`.](mexico-figs/mod1-check.png) 
 
 
@@ -696,665 +601,18 @@ Using a regular moving block bootstrap takes a rather long time, but can be achi
 ```r
 offset <- fitted(hn.model$ddf)[1] * pp$width * pp$height
 block.size <- 4
-mod1.movblk <- dsm.var.movblk(mod1, preddata, 1000, off.set = offset, 
-    block.size = block.size, ds.uncertainty = FALSE)
+n.boot <- 1000
+mod1.movblk <- dsm.var.movblk(mod1, preddata, n.boot, block.size = block.size, 
+    off.set = offset, bar = FALSE, bs.file = "mexico-bs.csv", ds.uncertainty = TRUE)
 ```
 
-```
-##   |                                                                         |                                                                 |   0%
-```
-
-```
-##   |                                                                         |                                                                 |   1%
-```
-
-```
-##   |                                                                         |=                                                                |   1%
-```
-
-```
-##   |                                                                         |=                                                                |   2%
-```
-
-```
-##   |                                                                         |==                                                               |   2%
-```
-
-```
-##   |                                                                         |==                                                               |   3%
-```
-
-```
-##   |                                                                         |==                                                               |   4%
-```
-
-```
-##   |                                                                         |===                                                              |   4%
-```
-
-```
-##   |                                                                         |===                                                              |   5%
-```
-
-```
-##   |                                                                         |====                                                             |   5%
-```
-
-```
-##   |                                                                         |====                                                             |   6%
-```
-
-```
-##   |                                                                         |====                                                             |   7%
-```
-
-```
-##   |                                                                         |=====                                                            |   7%
-```
-
-```
-##   |                                                                         |=====                                                            |   8%
-```
-
-```
-##   |                                                                         |======                                                           |   8%  |                                                                         |======                                                           |   9%
-```
-
-```
-##   |                                                                         |======                                                           |  10%
-```
-
-```
-##   |                                                                         |=======                                                          |  10%
-```
-
-```
-##   |                                                                         |=======                                                          |  11%
-```
-
-```
-##   |                                                                         |=======                                                          |  12%
-```
-
-```
-##   |                                                                         |========                                                         |  12%
-```
-
-```
-##   |                                                                         |========                                                         |  13%
-```
-
-```
-##   |                                                                         |=========                                                        |  13%
-```
-
-```
-##   |                                                                         |=========                                                        |  14%
-```
-
-```
-##   |                                                                         |=========                                                        |  15%
-```
-
-```
-##   |                                                                         |==========                                                       |  15%
-```
-
-```
-##   |                                                                         |==========                                                       |  16%
-```
-
-```
-##   |                                                                         |===========                                                      |  16%
-```
-
-```
-##   |                                                                         |===========                                                      |  17%
-```
-
-```
-##   |                                                                         |===========                                                      |  18%
-```
-
-```
-##   |                                                                         |============                                                     |  18%
-```
-
-```
-##   |                                                                         |============                                                     |  19%
-```
-
-```
-##   |                                                                         |=============                                                    |  19%
-```
-
-```
-##   |                                                                         |=============                                                    |  20%
-```
-
-```
-##   |                                                                         |=============                                                    |  21%
-```
-
-```
-##   |                                                                         |==============                                                   |  21%
-```
-
-```
-##   |                                                                         |==============                                                   |  22%
-```
-
-```
-##   |                                                                         |===============                                                  |  22%
-```
-
-```
-##   |                                                                         |===============                                                  |  23%
-```
-
-```
-##   |                                                                         |===============                                                  |  24%
-```
-
-```
-##   |                                                                         |================                                                 |  24%
-```
-
-```
-##   |                                                                         |================                                                 |  25%
-```
-
-```
-##   |                                                                         |=================                                                |  25%
-```
-
-```
-##   |                                                                         |=================                                                |  26%
-```
-
-```
-##   |                                                                         |=================                                                |  27%
-```
-
-```
-##   |                                                                         |==================                                               |  27%
-```
-
-```
-##   |                                                                         |==================                                               |  28%
-```
-
-```
-##   |                                                                         |===================                                              |  28%
-```
-
-```
-##   |                                                                         |===================                                              |  29%
-```
-
-```
-##   |                                                                         |===================                                              |  30%
-```
-
-```
-##   |                                                                         |====================                                             |  30%
-```
-
-```
-##   |                                                                         |====================                                             |  31%
-```
-
-```
-##   |                                                                         |====================                                             |  32%
-```
-
-```
-##   |                                                                         |=====================                                            |  32%
-```
-
-```
-##   |                                                                         |=====================                                            |  33%
-```
-
-```
-##   |                                                                         |======================                                           |  33%
-```
-
-```
-##   |                                                                         |======================                                           |  34%
-```
-
-```
-##   |                                                                         |======================                                           |  35%  |                                                                         |=======================                                          |  35%
-```
-
-```
-##   |                                                                         |=======================                                          |  36%
-```
-
-```
-##   |                                                                         |========================                                         |  36%
-```
-
-```
-##   |                                                                         |========================                                         |  37%
-```
-
-```
-##   |                                                                         |========================                                         |  38%
-```
-
-```
-##   |                                                                         |=========================                                        |  38%
-```
-
-```
-##   |                                                                         |=========================                                        |  39%
-```
-
-```
-##   |                                                                         |==========================                                       |  39%
-```
-
-```
-##   |                                                                         |==========================                                       |  40%
-```
-
-```
-##   |                                                                         |==========================                                       |  41%
-```
-
-```
-##   |                                                                         |===========================                                      |  41%
-```
-
-```
-##   |                                                                         |===========================                                      |  42%
-```
-
-```
-##   |                                                                         |============================                                     |  42%
-```
-
-```
-##   |                                                                         |============================                                     |  43%
-```
-
-```
-##   |                                                                         |============================                                     |  44%
-```
-
-```
-##   |                                                                         |=============================                                    |  44%
-```
-
-```
-##   |                                                                         |=============================                                    |  45%
-```
-
-```
-##   |                                                                         |==============================                                   |  45%
-```
-
-```
-##   |                                                                         |==============================                                   |  46%
-```
-
-```
-##   |                                                                         |==============================                                   |  47%
-```
-
-```
-##   |                                                                         |===============================                                  |  47%
-```
-
-```
-##   |                                                                         |===============================                                  |  48%
-```
-
-```
-##   |                                                                         |================================                                 |  48%
-```
-
-```
-##   |                                                                         |================================                                 |  49%
-```
-
-```
-##   |                                                                         |================================                                 |  50%
-```
-
-```
-##   |                                                                         |=================================                                |  50%
-```
-
-```
-##   |                                                                         |=================================                                |  51%
-```
-
-```
-##   |                                                                         |=================================                                |  52%
-```
-
-```
-##   |                                                                         |==================================                               |  52%
-```
-
-```
-##   |                                                                         |==================================                               |  53%
-```
-
-```
-##   |                                                                         |===================================                              |  53%
-```
-
-```
-##   |                                                                         |===================================                              |  54%
-```
-
-```
-##   |                                                                         |===================================                              |  55%
-```
-
-```
-##   |                                                                         |====================================                             |  55%
-```
-
-```
-##   |                                                                         |====================================                             |  56%
-```
-
-```
-##   |                                                                         |=====================================                            |  56%
-```
-
-```
-##   |                                                                         |=====================================                            |  57%
-```
-
-```
-##   |                                                                         |=====================================                            |  58%
-```
-
-```
-##   |                                                                         |======================================                           |  58%
-```
-
-```
-##   |                                                                         |======================================                           |  59%
-```
-
-```
-##   |                                                                         |=======================================                          |  59%
-```
-
-```
-##   |                                                                         |=======================================                          |  60%
-```
-
-```
-##   |                                                                         |=======================================                          |  61%
-```
-
-```
-##   |                                                                         |========================================                         |  61%
-```
-
-```
-##   |                                                                         |========================================                         |  62%
-```
-
-```
-##   |                                                                         |=========================================                        |  62%
-```
-
-```
-##   |                                                                         |=========================================                        |  63%
-```
-
-```
-##   |                                                                         |=========================================                        |  64%
-```
-
-```
-##   |                                                                         |==========================================                       |  64%
-```
-
-```
-##   |                                                                         |==========================================                       |  65%
-```
-
-```
-##   |                                                                         |===========================================                      |  65%  |                                                                         |===========================================                      |  66%
-```
-
-```
-##   |                                                                         |===========================================                      |  67%
-```
-
-```
-##   |                                                                         |============================================                     |  67%
-```
-
-```
-##   |                                                                         |============================================                     |  68%
-```
-
-```
-##   |                                                                         |=============================================                    |  68%
-```
-
-```
-##   |                                                                         |=============================================                    |  69%
-```
-
-```
-##   |                                                                         |=============================================                    |  70%
-```
-
-```
-##   |                                                                         |==============================================                   |  70%
-```
-
-```
-##   |                                                                         |==============================================                   |  71%
-```
-
-```
-##   |                                                                         |==============================================                   |  72%
-```
-
-```
-##   |                                                                         |===============================================                  |  72%
-```
-
-```
-##   |                                                                         |===============================================                  |  73%
-```
-
-```
-##   |                                                                         |================================================                 |  73%
-```
-
-```
-##   |                                                                         |================================================                 |  74%
-```
-
-```
-##   |                                                                         |================================================                 |  75%
-```
-
-```
-##   |                                                                         |=================================================                |  75%
-```
 
-```
-##   |                                                                         |=================================================                |  76%
-```
-
-```
-##   |                                                                         |==================================================               |  76%
-```
-
-```
-##   |                                                                         |==================================================               |  77%
-```
-
-```
-##   |                                                                         |==================================================               |  78%
-```
-
-```
-##   |                                                                         |===================================================              |  78%
-```
-
-```
-##   |                                                                         |===================================================              |  79%
-```
-
-```
-##   |                                                                         |====================================================             |  79%
-```
-
-```
-##   |                                                                         |====================================================             |  80%
-```
-
-```
-##   |                                                                         |====================================================             |  81%
-```
-
-```
-##   |                                                                         |=====================================================            |  81%
-```
-
-```
-##   |                                                                         |=====================================================            |  82%
-```
-
-```
-##   |                                                                         |======================================================           |  82%
-```
-
-```
-##   |                                                                         |======================================================           |  83%
-```
-
-```
-##   |                                                                         |======================================================           |  84%
-```
-
-```
-##   |                                                                         |=======================================================          |  84%
-```
-
-```
-##   |                                                                         |=======================================================          |  85%
-```
-
-```
-##   |                                                                         |========================================================         |  85%
-```
-
-```
-##   |                                                                         |========================================================         |  86%
-```
-
-```
-##   |                                                                         |========================================================         |  87%
-```
-
-```
-##   |                                                                         |=========================================================        |  87%
-```
-
-```
-##   |                                                                         |=========================================================        |  88%
-```
-
-```
-##   |                                                                         |==========================================================       |  88%
-```
-
-```
-##   |                                                                         |==========================================================       |  89%
-```
-
-```
-##   |                                                                         |==========================================================       |  90%
-```
-
-```
-##   |                                                                         |===========================================================      |  90%
-```
-
-```
-##   |                                                                         |===========================================================      |  91%
-```
-
-```
-##   |                                                                         |===========================================================      |  92%
-```
-
-```
-##   |                                                                         |============================================================     |  92%
-```
-
-```
-##   |                                                                         |============================================================     |  93%
-```
-
-```
-##   |                                                                         |=============================================================    |  93%
-```
-
-```
-##   |                                                                         |=============================================================    |  94%
-```
-
-```
-##   |                                                                         |=============================================================    |  95%
-```
-
-```
-##   |                                                                         |==============================================================   |  95%
-```
-
-```
-##   |                                                                         |==============================================================   |  96%
-```
-
-```
-##   |                                                                         |===============================================================  |  96%
-```
-
-```
-##   |                                                                         |===============================================================  |  97%
-```
-
-```
-##   |                                                                         |===============================================================  |  98%
-```
-
-```
-##   |                                                                         |================================================================ |  98%
-```
-
-```
-##   |                                                                         |================================================================ |  99%
-```
-
-```
-##   |                                                                         |=================================================================|  99%
-```
-
-```
-##   |                                                                         |=================================================================| 100%
-```
 
+where the first argument is the model, the second is the data which we wish to predict over, and the third specifies the number of bootstrap resamples. The `block.size` argument gives the size of the moving blocks and `off.set` gives the effective area of the prediction cells. Setting `bar=TRUE` will print a progress bar to the screen (useful, but doesn't look nice in documents). The `bs.file` argument stores the per-resample results to be stored, then when the coefficient of variation is plotted (below) outliers can be removed (this is saved to file as often the full results are too big to store in memory while performing other computations). 
 
+Here we set `ds.uncertainty=TRUE` this generates new distance data (using the fitted detection function) in each bootstrap re-sample and then re-fits the detection function (accounting for uncertainty in estimating the effective strip widths and hence the prediction grid areas). When `ds.uncertainty=FALSE`, uncertainty in the detection function is included via the delta method. Note that the delta method assumes that the two variances that it combines are independent, this assumption is clearly violated. 
 
-where the first argument specifies the number of bootstrap resamples, the `block.size` argument gives the size of the moving blocks and `cell.size` gives the effective area of the prediction cells. Variance estimates found using this method do not take into account uncertainty from the detection function (uncertainty in estimating the effective strip widths and hence the prediction grid areas), so to include this uncertainty the delta method must be used. Note that the delta method assumes that the two variances that it combines are independent, this assumption is clearly violated.
+It is possible that there may be large outliers in the bootstrap results (as well as results which are infinite or `NA`), these are removed before calculating the variance. Any removed resamples are reported in the `summary`, along with the estimated variance:
 
 
 ```r
@@ -1363,731 +621,23 @@ summary(mod1.movblk)
 
 ```
 ## Summary of bootstrap uncertainty in a density surface model
-## Detection function uncertainty incorporated using the delta method.
-## 
-## Replicates        : 1000 
-## Outliers          : 75 
-## Infinites         : 0 
-## NAs               : 0 
-## NaNs              : 0 
-## Usable replicates : 925 (92.5%)
-## 
-## Percentile bootstrap confidence interval and median:
-## (Spatial model component only.)
-##     5% Median    95% 
-##  235.8  398.4  692.6 
-## 
-## 
-## Point estimate           : 615.4 
-## Standard error           : 158.3 
-## Coefficient of variation : 0.2572 
-## 
-```
-
-
-
-It is possible that there may be large outliers in the bootstrap results (as well as results which are infinite or `NA`), these are removed before calculating the variance.
-
-To include uncertainty in the detection function we can set the `ds.uncertainty` argument to `TRUE`. This generates new distance data (using the fitted detection function) in each bootstrap re-sample and then re-fits the detection function. Re-running the bootstrap with the detection function uncertainty included can be achieved using the following code:
-
-
-```r
-mod1.movblk.dsu <- dsm.var.movblk(mod1, preddata, 1000, off.set = offset, 
-    block.size = block.size, ds.uncertainty = TRUE)
-```
-
-```
-##   |                                                                         |                                                                 |   0%
-```
-
-```
-##   |                                                                         |                                                                 |   1%
-```
-
-```
-##   |                                                                         |=                                                                |   1%
-```
-
-```
-##   |                                                                         |=                                                                |   2%
-```
-
-```
-##   |                                                                         |==                                                               |   2%
-```
-
-```
-##   |                                                                         |==                                                               |   3%
-```
-
-```
-##   |                                                                         |==                                                               |   4%
-```
-
-```
-##   |                                                                         |===                                                              |   4%
-```
-
-```
-##   |                                                                         |===                                                              |   5%
-```
-
-```
-##   |                                                                         |====                                                             |   5%
-```
-
-```
-##   |                                                                         |====                                                             |   6%
-```
-
-```
-##   |                                                                         |====                                                             |   7%
-```
-
-```
-##   |                                                                         |=====                                                            |   7%
-```
-
-```
-##   |                                                                         |=====                                                            |   8%
-```
-
-```
-##   |                                                                         |======                                                           |   8%
-```
-
-```
-##   |                                                                         |======                                                           |   9%
-```
-
-```
-##   |                                                                         |======                                                           |  10%
-```
-
-```
-##   |                                                                         |=======                                                          |  10%
-```
-
-```
-##   |                                                                         |=======                                                          |  11%
-```
-
-```
-##   |                                                                         |=======                                                          |  12%
-```
-
-```
-##   |                                                                         |========                                                         |  12%
-```
-
-```
-##   |                                                                         |========                                                         |  13%
-```
-
-```
-##   |                                                                         |=========                                                        |  13%
-```
-
-```
-##   |                                                                         |=========                                                        |  14%
-```
-
-```
-##   |                                                                         |=========                                                        |  15%
-```
-
-```
-##   |                                                                         |==========                                                       |  15%
-```
-
-```
-##   |                                                                         |==========                                                       |  16%
-```
-
-```
-##   |                                                                         |===========                                                      |  16%
-```
-
-```
-##   |                                                                         |===========                                                      |  17%
-```
-
-```
-##   |                                                                         |===========                                                      |  18%
-```
-
-```
-##   |                                                                         |============                                                     |  18%
-```
-
-```
-##   |                                                                         |============                                                     |  19%
-```
-
-```
-##   |                                                                         |=============                                                    |  19%
-```
-
-```
-##   |                                                                         |=============                                                    |  20%
-```
-
-```
-##   |                                                                         |=============                                                    |  21%
-```
-
-```
-##   |                                                                         |==============                                                   |  21%
-```
-
-```
-##   |                                                                         |==============                                                   |  22%
-```
-
-```
-##   |                                                                         |===============                                                  |  22%
-```
-
-```
-##   |                                                                         |===============                                                  |  23%
-```
-
-```
-##   |                                                                         |===============                                                  |  24%
-```
-
-```
-##   |                                                                         |================                                                 |  24%
-```
-
-```
-##   |                                                                         |================                                                 |  25%
-```
-
-```
-##   |                                                                         |=================                                                |  25%
-```
-
-```
-##   |                                                                         |=================                                                |  26%
-```
-
-```
-##   |                                                                         |=================                                                |  27%
-```
-
-```
-##   |                                                                         |==================                                               |  27%
-```
-
-```
-##   |                                                                         |==================                                               |  28%
-```
-
-```
-##   |                                                                         |===================                                              |  28%
-```
-
-```
-##   |                                                                         |===================                                              |  29%
-```
-
-```
-##   |                                                                         |===================                                              |  30%
-```
-
-```
-##   |                                                                         |====================                                             |  30%
-```
-
-```
-##   |                                                                         |====================                                             |  31%
-```
-
-```
-##   |                                                                         |====================                                             |  32%
-```
-
-```
-##   |                                                                         |=====================                                            |  32%
-```
-
-```
-##   |                                                                         |=====================                                            |  33%
-```
-
-```
-##   |                                                                         |======================                                           |  33%
-```
-
-```
-##   |                                                                         |======================                                           |  34%
-```
-
-```
-##   |                                                                         |======================                                           |  35%
-```
-
-```
-##   |                                                                         |=======================                                          |  35%
-```
-
-```
-##   |                                                                         |=======================                                          |  36%
-```
-
-```
-##   |                                                                         |========================                                         |  36%
-```
-
-```
-##   |                                                                         |========================                                         |  37%
-```
-
-```
-##   |                                                                         |========================                                         |  38%
-```
-
-```
-##   |                                                                         |=========================                                        |  38%
-```
-
-```
-##   |                                                                         |=========================                                        |  39%
-```
-
-```
-##   |                                                                         |==========================                                       |  39%
-```
-
-```
-##   |                                                                         |==========================                                       |  40%
-```
-
-```
-##   |                                                                         |==========================                                       |  41%
-```
-
-```
-##   |                                                                         |===========================                                      |  41%
-```
-
-```
-##   |                                                                         |===========================                                      |  42%
-```
-
-```
-##   |                                                                         |============================                                     |  42%
-```
-
-```
-##   |                                                                         |============================                                     |  43%
-```
-
-```
-##   |                                                                         |============================                                     |  44%
-```
-
-```
-##   |                                                                         |=============================                                    |  44%
-```
-
-```
-##   |                                                                         |=============================                                    |  45%
-```
-
-```
-##   |                                                                         |==============================                                   |  45%
-```
-
-```
-##   |                                                                         |==============================                                   |  46%
-```
-
-```
-##   |                                                                         |==============================                                   |  47%
-```
-
-```
-##   |                                                                         |===============================                                  |  47%
-```
-
-```
-##   |                                                                         |===============================                                  |  48%
-```
-
-```
-##   |                                                                         |================================                                 |  48%
-```
-
-```
-##   |                                                                         |================================                                 |  49%
-```
-
-```
-##   |                                                                         |================================                                 |  50%
-```
-
-```
-##   |                                                                         |=================================                                |  50%
-```
-
-```
-##   |                                                                         |=================================                                |  51%
-```
-
-```
-##   |                                                                         |=================================                                |  52%
-```
-
-```
-##   |                                                                         |==================================                               |  52%
-```
-
-```
-##   |                                                                         |==================================                               |  53%
-```
-
-```
-##   |                                                                         |===================================                              |  53%
-```
-
-```
-##   |                                                                         |===================================                              |  54%
-```
-
-```
-##   |                                                                         |===================================                              |  55%
-```
-
-```
-##   |                                                                         |====================================                             |  55%
-```
-
-```
-##   |                                                                         |====================================                             |  56%
-```
-
-```
-##   |                                                                         |=====================================                            |  56%
-```
-
-```
-##   |                                                                         |=====================================                            |  57%
-```
-
-```
-##   |                                                                         |=====================================                            |  58%
-```
-
-```
-##   |                                                                         |======================================                           |  58%
-```
-
-```
-##   |                                                                         |======================================                           |  59%
-```
-
-```
-##   |                                                                         |=======================================                          |  59%
-```
-
-```
-##   |                                                                         |=======================================                          |  60%
-```
-
-```
-##   |                                                                         |=======================================                          |  61%
-```
-
-```
-##   |                                                                         |========================================                         |  61%
-```
-
-```
-##   |                                                                         |========================================                         |  62%
-```
-
-```
-##   |                                                                         |=========================================                        |  62%
-```
-
-```
-##   |                                                                         |=========================================                        |  63%
-```
-
-```
-##   |                                                                         |=========================================                        |  64%
-```
-
-```
-##   |                                                                         |==========================================                       |  64%
-```
-
-```
-##   |                                                                         |==========================================                       |  65%
-```
-
-```
-##   |                                                                         |===========================================                      |  65%
-```
-
-```
-##   |                                                                         |===========================================                      |  66%
-```
-
-```
-##   |                                                                         |===========================================                      |  67%
-```
-
-```
-##   |                                                                         |============================================                     |  67%
-```
-
-```
-##   |                                                                         |============================================                     |  68%
-```
-
-```
-##   |                                                                         |=============================================                    |  68%
-```
-
-```
-##   |                                                                         |=============================================                    |  69%
-```
-
-```
-##   |                                                                         |=============================================                    |  70%
-```
-
-```
-##   |                                                                         |==============================================                   |  70%
-```
-
-```
-##   |                                                                         |==============================================                   |  71%
-```
-
-```
-##   |                                                                         |==============================================                   |  72%
-```
-
-```
-##   |                                                                         |===============================================                  |  72%
-```
-
-```
-##   |                                                                         |===============================================                  |  73%
-```
-
-```
-##   |                                                                         |================================================                 |  73%
-```
-
-```
-##   |                                                                         |================================================                 |  74%
-```
-
-```
-##   |                                                                         |================================================                 |  75%
-```
-
-```
-##   |                                                                         |=================================================                |  75%
-```
-
-```
-##   |                                                                         |=================================================                |  76%
-```
-
-```
-##   |                                                                         |==================================================               |  76%
-```
-
-```
-##   |                                                                         |==================================================               |  77%
-```
-
-```
-##   |                                                                         |==================================================               |  78%
-```
-
-```
-##   |                                                                         |===================================================              |  78%
-```
-
-```
-##   |                                                                         |===================================================              |  79%
-```
-
-```
-##   |                                                                         |====================================================             |  79%
-```
-
-```
-##   |                                                                         |====================================================             |  80%
-```
-
-```
-##   |                                                                         |====================================================             |  81%
-```
-
-```
-##   |                                                                         |=====================================================            |  81%
-```
-
-```
-##   |                                                                         |=====================================================            |  82%
-```
-
-```
-##   |                                                                         |======================================================           |  82%
-```
-
-```
-##   |                                                                         |======================================================           |  83%
-```
-
-```
-##   |                                                                         |======================================================           |  84%
-```
-
-```
-##   |                                                                         |=======================================================          |  84%
-```
-
-```
-##   |                                                                         |=======================================================          |  85%
-```
-
-```
-##   |                                                                         |========================================================         |  85%
-```
-
-```
-##   |                                                                         |========================================================         |  86%
-```
-
-```
-##   |                                                                         |========================================================         |  87%
-```
-
-```
-##   |                                                                         |=========================================================        |  87%
-```
-
-```
-##   |                                                                         |=========================================================        |  88%
-```
-
-```
-##   |                                                                         |==========================================================       |  88%
-```
-
-```
-##   |                                                                         |==========================================================       |  89%
-```
-
-```
-##   |                                                                         |==========================================================       |  90%
-```
-
-```
-##   |                                                                         |===========================================================      |  90%
-```
-
-```
-##   |                                                                         |===========================================================      |  91%
-```
-
-```
-##   |                                                                         |===========================================================      |  92%
-```
-
-```
-##   |                                                                         |============================================================     |  92%
-```
-
-```
-##   |                                                                         |============================================================     |  93%
-```
-
-```
-##   |                                                                         |=============================================================    |  93%
-```
-
-```
-##   |                                                                         |=============================================================    |  94%
-```
-
-```
-##   |                                                                         |=============================================================    |  95%
-```
-
-```
-##   |                                                                         |==============================================================   |  95%
-```
-
-```
-##   |                                                                         |==============================================================   |  96%
-```
-
-```
-##   |                                                                         |===============================================================  |  96%
-```
-
-```
-##   |                                                                         |===============================================================  |  97%
-```
-
-```
-##   |                                                                         |===============================================================  |  98%
-```
-
-```
-##   |                                                                         |================================================================ |  98%
-```
-
-```
-##   |                                                                         |================================================================ |  99%
-```
-
-```
-##   |                                                                         |=================================================================|  99%
-```
-
-```
-##   |                                                                         |=================================================================| 100%
-```
-
-
-
-To calculate the variances for the second method, we don't need to invoke the delta method, since the detection function uncertainty is included. Again, the summary method gives us the information we are interested in:
-
-
-```r
-summary(mod1.movblk.dsu)
-```
-
-```
-## Summary of bootstrap uncertainty in a density surface model
 ## Detection function uncertainty incorporated into boostrap.
 ## 
 ## Replicates        : 1000 
-## Outliers          : 149 
+## Outliers          : 176 
 ## Infinites         : 0 
 ## NAs               : 0 
 ## NaNs              : 0 
-## Usable replicates : 851 (85.1%)
+## Usable replicates : 824 (82.4%)
 ## 
 ## Percentile bootstrap confidence interval and median:
-##        5%    Median       95% 
-##  0.005347  0.745213 69.456558 
+##     5% Median    95% 
+##   2023  29690 242636 
 ## 
 ## 
-## Point estimate           : 615.4 
-## Standard error           : 22.27 
-## Coefficient of variation : 0.0362 
+## Point estimate           : 76512 
+## Standard error           : 84412 
+## Coefficient of variation : 1.103 
 ## 
 ```
 
@@ -2098,18 +648,12 @@ We can also plot a map of the coefficient of variation to help visualise the unc
 
 
 ```r
-plot(mod1.movblk, limits = c(0, 15))
+plot(mod1.movblk)
 ```
 
-![plot of chunk unnamed-chunk-23](mexico-figs/unnamed-chunk-231.png) 
+![plot of chunk unnamed-chunk-17](mexico-figs/unnamed-chunk-17.png) 
 
-```r
-plot(mod1.movblk.dsu, limits = c(0, 15))
-```
-
-![plot of chunk unnamed-chunk-23](mexico-figs/unnamed-chunk-232.png) 
-
-The `limits` argument allows us to put both plots on the same scale.
+One can also supply an additional `limits` argument that allows us to put both plots on the same scale.
 
 Alternatively, we can use the approach of Williams et al (2011), which accounts for uncertainty in the effective strip width by including its derivative in as a random effect in the model. This method is henceforth known as "variance propogation".
 
@@ -2150,12 +694,12 @@ summary(mod1.varprop)
 ## 
 ## Quantiles of differences between fitted model and variance model
 ##      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-## -4.04e-14 -2.66e-15 -6.40e-16 -2.58e-15 -5.00e-17  9.66e-15 
+## -6.25e-12 -2.50e-13 -7.10e-14 -2.35e-13 -1.00e-14  2.06e-13 
 ## 
 ## 
-## Point estimate           : 615.4 
-## Standard error           : 77.72 
-## Coefficient of variation : 0.1263 
+## Point estimate           : 76512 
+## Standard error           : 10601 
+## Coefficient of variation : 0.1386 
 ## 
 ```
 
@@ -2165,13 +709,13 @@ We can also make a plot of the CVs, as above:
 
 
 ```r
-plot(mod1.varprop, limits = c(0, 15))
+plot(mod1.varprop)
 ```
 
-![plot of chunk unnamed-chunk-26](mexico-figs/unnamed-chunk-26.png) 
+![plot of chunk unnamed-chunk-20](mexico-figs/unnamed-chunk-20.png) 
 
 
-Comparing the three methods, we can see that...
+Comparing the two methods, we can see that...
 
 
 
@@ -2183,7 +727,7 @@ The data set also contains a `depth` covariate (which we plotted above). We can 
 
 
 ```r
-mod2 <- dsm.fit(hn.model$ddf, response = "group", formula = ~s(x, 
+mod2 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
     y) + s(depth), obsdata = obsdata, segdata = segdata)
 ```
 
@@ -2202,7 +746,7 @@ summary(mod2)
 ```
 ## 
 ## Summary of density surface model
-## Response :  group 
+## Response :  indiv 
 ## Offset   :  eff.area 
 ## 
 ## Summary of detection function
@@ -2215,17 +759,15 @@ summary(mod2)
 ##           Estimate     SE     CV
 ## Average p   0.7488 0.0953 0.1273
 ## 
-## Strict monotonicity constraints were enforced.
-## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
-## R-sq.(adj)                           : 0.187 
-## Deviance explained                   : 44.6%
-## GCV score                          : 0.39605
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
+## R-sq.(adj)                           : 0.292 
+## Deviance explained                   : 52.7%
+## GCV score                          : 39.122
 ## 
 ```
 
@@ -2238,12 +780,11 @@ Again we can plot this:
 mod2.pred <- dsm.predict(mod2, preddata, off = off.set)
 pp <- cbind(preddata, mod2.pred)
 p <- ggplot(pp) + gg.opts
-p <- p + labs(fill = "Groups")
+p <- p + labs(fill = "Abundance")
 p <- p + geom_tile(aes(x = x, y = y, fill = mod2.pred, width = width, 
     height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20), limits = c(0, 
-    6))
+p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
 print(p)
 ```
@@ -2251,7 +792,7 @@ print(p)
 ![Predicted density surface for `mod2`.](mexico-figs/mod2-preds.png) 
 
 
-We can also look at the relationship between depth and group abundance:
+We can also look at the relationship between depth and abundance:
 
 
 ```r
@@ -2270,7 +811,7 @@ Up until this point, the response has been assumed to be quasi-Poisson. Response
 
 
 ```r
-mod3 <- dsm.fit(hn.model$ddf, response = "group", formula = ~s(x, 
+mod3 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
     y), obsdata = obsdata, segdata = segdata, model.defn = list(fn = "gam", 
     family = "Tweedie", family.pars = list(p = 1.2)))
 ```
@@ -2286,7 +827,7 @@ summary(mod3)
 ```
 ## 
 ## Summary of density surface model
-## Response :  group 
+## Response :  indiv 
 ## Offset   :  eff.area 
 ## 
 ## Summary of detection function
@@ -2299,17 +840,15 @@ summary(mod3)
 ##           Estimate     SE     CV
 ## Average p   0.7488 0.0953 0.1273
 ## 
-## Strict monotonicity constraints were enforced.
-## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
-## R-sq.(adj)                           : 0.125 
-## Deviance explained                   :   44%
-## GCV score                          : 0.5877
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
+## R-sq.(adj)                           : 0.0531 
+## Deviance explained                   : 47.9%
+## GCV score                          : 23.284
 ## 
 ```
 
@@ -2320,7 +859,17 @@ Note that we have to full specify the `model.defn` list here, since the default 
 
 ***Soap film smoothing***
 
-In order to use a soap film smoother for the spatial part of the model we must create a set of knots for the smoother to use. This is easily done using the `makesoapgrid()` function in `dsm`:
+In order to account for a complex region (i.e. a region that includes peninsulae) we can use the soap film smoother. This is provided by the package `soap` (see references, below). First, loading the package:
+
+
+```r
+library(soap)
+```
+
+
+
+
+In order to use a soap film smoother for the spatial part of the model we must create a set of knots for the smoother to use. This is easily done using the `make_soap_grid()` function in `dsm`:
 
 
 ```r
@@ -2346,7 +895,7 @@ We can run a model with both the `depth` covariate along with a spatial smooth u
 
 
 ```r
-mod4 <- dsm.fit(hn.model$ddf, response = "group", formula = ~s(x, 
+mod4 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
     y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + s(depth), obsdata = obsdata, 
     segdata = segdata, model.defn = list(fn = "gam", family = "quasipoisson", 
         knots = soap.knots))
@@ -2367,7 +916,7 @@ summary(mod4)
 ```
 ## 
 ## Summary of density surface model
-## Response :  group 
+## Response :  indiv 
 ## Offset   :  eff.area 
 ## 
 ## Summary of detection function
@@ -2380,17 +929,15 @@ summary(mod4)
 ##           Estimate     SE     CV
 ## Average p   0.7488 0.0953 0.1273
 ## 
-## Strict monotonicity constraints were enforced.
-## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
-## R-sq.(adj)                           :  0.13 
-## Deviance explained                   : 32.2%
-## GCV score                          : 0.44235
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
+## R-sq.(adj)                           : 0.201 
+## Deviance explained                   : 47.5%
+## GCV score                          : 44.734
 ## 
 ```
 
@@ -2409,10 +956,9 @@ p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod4.pred, width = width, 
     height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20), limit = c(0, 
-    6))
+p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
-p <- p + labs(fill = "Groups")
+p <- p + labs(fill = "Abundance")
 print(p)
 ```
 
@@ -2449,19 +995,19 @@ summary(hr.beau.model)
 ## Detection function parameters
 ## Scale Coefficients:  
 ##                      estimate     se
-## (Intercept)           7.66298  1.078
-## as.factor(beaufort)2  2.29681 18.874
-## as.factor(beaufort)3  0.28647  1.020
-## as.factor(beaufort)4  0.07159  1.224
-## as.factor(beaufort)5 -0.36392  1.539
+## (Intercept)           7.66318  1.077
+## as.factor(beaufort)2  2.27968 17.367
+## as.factor(beaufort)3  0.28606  1.019
+## as.factor(beaufort)4  0.07174  1.223
+## as.factor(beaufort)5 -0.36399  1.537
 ## 
 ## Shape parameters:  
-##             estimate     se
-## (Intercept)   0.2999 0.5183
+##             estimate    se
+## (Intercept)   0.3004 0.518
 ## 
 ##                     Estimate      SE     CV
-## Average p             0.5422  0.1752 0.3231
-## N in covered region  86.6846 29.4247 0.3394
+## Average p             0.5421  0.1751 0.3229
+## N in covered region  86.6957 29.4133 0.3393
 ```
 
 ```r
@@ -2507,11 +1053,11 @@ Note that we opt to not use adjustments with the covariate model since we cannot
 
 The above output shows that there were some problems with fitting the half-normal (the Hessian was singular, possibly indicating that there were convergence issues). For that reason (and for variety) we use the hazard rate model.
 
-We fit the model as above, simply changing the response to `"group.est"`:
+We fit the model as above, simply replacing the `ddf` model object:
 
 
 ```r
-mod5 <- dsm.fit(hr.beau.model$ddf, response = "group.est", formula = ~s(x, 
+mod5 <- dsm.fit(hr.beau.model$ddf, response = "indiv", formula = ~s(x, 
     y), obsdata = obsdata, segdata = segdata)
 summary(mod5)
 ```
@@ -2519,7 +1065,7 @@ summary(mod5)
 ```
 ## 
 ## Summary of density surface model
-## Response :  group.est 
+## Response :  indiv 
 ## Offset   :  area 
 ## 
 ## Summary of detection function
@@ -2530,7 +1076,7 @@ summary(mod5)
 ## Detection function AIC :  843.7 
 ## 
 ##           Estimate     SE     CV
-## Average p   0.5422 0.1752 0.3231
+## Average p   0.5421 0.1751 0.3229
 ## 
 ## Summary of GAM
 ## 
@@ -2538,15 +1084,13 @@ summary(mod5)
 ## 
 ## Number of segments                   : 47 
 ## Number of segments with observations : 47 ( 100 %)
-## R-sq.(adj)                           : 0.143 
-## Deviance explained                   : 37.7%
-## GCV score                          : 0.84193
+## R-sq.(adj)                           : 0.119 
+## Deviance explained                   : 40.7%
+## GCV score                          : 81.573
 ## 
 ```
 
 
-
-Note that in this case the response is `group.est` since we are estimating the number of groups using the Horvitz-Thompson estimator.
 
 Note that for models where there are covariates at the individual level we cannot calculate the variance via the variance propagation method of Williams et al (2010), but rather must resort to the moving block bootstrap. Other than this, all of the above models can be fitted.
 
@@ -2561,10 +1105,9 @@ p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod5.pred, width = width, 
     height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20), limit = c(0, 
-    6))
+p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
-p <- p + labs(fill = "Groups")
+p <- p + labs(fill = "Abundance")
 print(p)
 ```
 
@@ -2580,3 +1123,4 @@ This document has hopefully shown that the `dsm` package is a versatile and rela
  * `maptools` relies on GDAL, instructions for how to get this to work on Mac OS can be found at [here](http://lostingeospace.blogspot.com/2011/08/rgeos-on-macos-x.html).
  * `Distance` is available at [http://github.com/dill/Distance](http://github.com/dill/Distance) as well as on CRAN.
  * `dsm` is available (along with some documentation and hints) at [http://github.com/dill/dsm](http://github.com/dill/dsm).
+ * `soap` is not available on CRAN, but can be downloaded from [Simon Wood's website](http://www.maths.bath.ac.uk/~sw283/simon/software.html).
