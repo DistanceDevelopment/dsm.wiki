@@ -16,21 +16,6 @@ Before we start, we load some `R` libraries and set some options:
 ```r
 library(ggplot2)
 library(vcd)
-```
-
-```
-## Loading required package: MASS
-```
-
-```
-## Loading required package: grid
-```
-
-```
-## Loading required package: colorspace
-```
-
-```r
 gg.opts <- opts(panel.grid.major = theme_blank(), panel.grid.minor = theme_blank(), 
     panel.background = theme_rect())
 # maps
@@ -51,25 +36,6 @@ The `R` package `maptools` can be used to load the survey region shape file.
 
 ```r
 library(maptools)
-```
-
-```
-## Loading required package: foreign
-```
-
-```
-## Loading required package: sp
-```
-
-```
-## Loading required package: lattice
-```
-
-```
-## Checking rgeos availability: TRUE
-```
-
-```r
 survey.area <- readShapeSpatial("data/Study_ar")
 survey.area <- data.frame(survey.area@polygons[[1]]@Polygons[[1]]@coords)
 names(survey.area) <- c("longitude", "latitude")
@@ -170,8 +136,7 @@ p <- qplot(data = survey.area, x = longitude, y = latitude, geom = "polygon",
 p <- p + coord_equal()
 p <- p + gg.opts
 
-p <- p + geom_line(aes(longitude, latitude, group = Transect.Label), 
-    data = segdata)
+p <- p + geom_line(aes(longitude, latitude, group = Transect.Label), data = segdata)
 
 print(p)
 ```
@@ -197,8 +162,8 @@ lat0 <- 27.01594
 # the dsm package has the function that we need
 library(dsm)
 
-sa.tmp <- latlong2km(survey.area$longitude, survey.area$latitude, 
-    lon0 = lon0, lat0 = lat0)
+sa.tmp <- latlong2km(survey.area$longitude, survey.area$latitude, lon0 = lon0, 
+    lat0 = lat0)
 
 survey.area <- data.frame(x = 1000 * sa.tmp$km.e, y = 1000 * sa.tmp$km.n)
 
@@ -231,8 +196,8 @@ hist(distdata$distance, main = "", xlab = "Distance (m)")
 hist(distdata$size, main = "", xlab = "Group size")
 
 # plots of distance vs. size
-plot(distdata$distance, distdata$size, main = "", xlab = "Distance (m)", 
-    ylab = "Group size", pch = 19, cex = 0.5, col = rgb(0.74, 0.74, 0.74, 0.7))
+plot(distdata$distance, distdata$size, main = "", xlab = "Distance (m)", ylab = "Group size", 
+    pch = 19, cex = 0.5, col = rgb(0.74, 0.74, 0.74, 0.7))
 
 # lm fit
 l.dat <- data.frame(distance = seq(0, 8000, len = 1000))
@@ -268,8 +233,8 @@ Looking separately at the at the spatial data without thinking about the distanc
 
 
 ```r
-p <- qplot(data = survey.area, x = x, y = y, geom = "polygon", ylab = "y", 
-    xlab = "x", alpha = I(0.7), fill = I("lightblue"))
+p <- qplot(data = survey.area, x = x, y = y, geom = "polygon", ylab = "y", xlab = "x", 
+    alpha = I(0.7), fill = I("lightblue"))
 p <- p + gg.opts
 p <- p + coord_equal()
 p <- p + labs(size = "Group size")
@@ -291,8 +256,7 @@ p <- ggplot(preddata)
 p <- p + gg.opts
 p <- p + coord_equal()
 p <- p + labs(fill = "Depth", x = "x", y = "y")
-p <- p + geom_tile(aes(x = x, y = y, fill = depth, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = depth, width = width, height = height))
 print(p)
 ```
 
@@ -307,8 +271,7 @@ p <- ggplot(preddata)
 p <- p + gg.opts
 p <- p + coord_equal()
 p <- p + labs(fill = "Depth", x = "x", y = "y", size = "Group size")
-p <- p + geom_tile(aes(x = x, y = y, fill = depth, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = depth, width = width, height = height))
 p <- p + geom_line(aes(x, y, group = Transect.Label), data = segdata)
 p <- p + geom_point(aes(x, y, size = size), data = distdata, colour = "red", 
     alpha = I(0.7))
@@ -334,69 +297,19 @@ suppressPackageStartupMessages(library(Distance))
 
 
 
-We can then fit a detection function with half-normal key and selecting cosine adjustments using AIC (the default behaviour), we also enforce a monotonically decreasing shape for the detection function:
+We can then fit a detection function with hazard-rate key with no adjustment terms: 
 
 
 ```r
-hn.model <- ds(distdata, max(distdata$distance), monotonicity = "strict")
+hr.model <- ds(distdata, max(distdata$distance), key = "hr", adjustment = NULL)
 ```
 
 ```
-## Warning: Monotonicity constraints unnecessary with key only models.
+## Fitting hazard-rate key function
 ```
 
 ```
-## Loading required package: BB
-```
-
-```
-## Loading required package: quadprog
-```
-
-```
-## Loading required package: ucminf
-```
-
-```
-## Loading required package: Rcgmin
-```
-
-```
-## Attaching package: 'Rcgmin'
-```
-
-```
-## The following object(s) are masked from 'package:optimx':
-## 
-## optansout
-```
-
-```
-## Loading required package: Rvmmin
-```
-
-```
-## Attaching package: 'Rvmmin'
-```
-
-```
-## The following object(s) are masked from 'package:Rcgmin':
-## 
-## optansout
-```
-
-```
-## The following object(s) are masked from 'package:optimx':
-## 
-## optansout
-```
-
-```
-## Loading required package: minqa
-```
-
-```
-## Loading required package: Rcpp
+## AIC= 841.252691107363
 ```
 
 ```
@@ -404,7 +317,7 @@ hn.model <- ds(distdata, max(distdata$distance), monotonicity = "strict")
 ```
 
 ```r
-summary(hn.model)
+summary(hr.model)
 ```
 
 ```
@@ -413,17 +326,21 @@ summary(hn.model)
 ## Number of observations :  47 
 ## Distance range         :  0  -  7847 
 ## 
-## Model : Half-normal key function 
-## AIC   : 841.5 
+## Model : Hazard-rate key function 
+## AIC   : 841.3 
 ## 
 ## Detection function parameters
 ## Scale Coefficients:  
 ##             estimate     se
-## (Intercept)    8.627 0.2527
+## (Intercept)    7.983 0.9532
 ## 
-##                     Estimate     SE     CV
-## Average p             0.7488 0.0953 0.1273
-## N in covered region  62.7692 9.2132 0.1468
+## Shape parameters:  
+##             estimate     se
+## (Intercept)        0 0.7835
+## 
+##                     Estimate      SE     CV
+## Average p             0.5913  0.2224 0.3762
+## N in covered region  79.4879 30.8073 0.3876
 ```
 
 
@@ -433,14 +350,14 @@ Note that the line `N in covered region` refers to groups rather than individual
 
 
 ```r
-plot(hn.model)
+plot(hr.model)
 ```
 
-![Plot of the fitted detection function when a half-normal key function was used.](mexico-figs/hn-detfct.png) 
+![Plot of the fitted detection function.](mexico-figs/hr-detfct.png) 
 
 
 
-## Spatial analysis
+## Spatial modelling
 
 Before fitting a `dsm` model, the data must be segmented; this consists of chopping up the transects and attributing counts to each of the segments. Luckily these data have already been segmented, so we can use this data as-is. In general one can segment the transects using either GIS or `R`.
 
@@ -454,8 +371,8 @@ Running the model:
 
 
 ```r
-mod1 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
-    y), obsdata = obsdata, segdata = segdata)
+mod1 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
+    segdata = segdata)
 ```
 
 ```
@@ -474,34 +391,35 @@ summary(mod1)
 ## 
 ## Summary of detection function
 ## 
-## Form:  Half-normal key function 
+## Form:  Hazard-rate key function 
 ## Number of observations :  47 
 ## Distance range         :  0  -  7847 
-## Detection function AIC :  841.5 
+## Detection function AIC :  841.3 
 ## 
 ##           Estimate     SE     CV
-## Average p   0.7488 0.0953 0.1273
+## Average p   0.5913 0.2224 0.3762
 ## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 47 
-## Number of segments with observations : 47 ( 100 %)
+## Number of segments                   : 394 
+## Number of segments with observations : 47 ( 11.93 %)
 ## R-sq.(adj)                           : 0.113 
 ## Deviance explained                   :   44%
-## GCV score                          : 42.985
+## GCV score                          : 72.698
 ## 
 ```
 
 
 
 
-Create the offset --  the logarithm of the area of each cell, multiplied by the probability of detection.
+Create the offset --  the area of each cell multiplied by the probability of detection (this is logged inside `dsm.predict`).
 
 
 ```r
-off.set <- fitted(hn.model$ddf)[1] * preddata$width * preddata$height
+# each prediction cell is 444km2
+off.set <- fitted(hr.model$ddf)[1] * 444 * 1000 * 1000
 ```
 
 
@@ -533,7 +451,7 @@ sum(mod1.pred)
 ```
 
 ```
-## [1] 76512
+## [1] 47034
 ```
 
 
@@ -544,8 +462,7 @@ sum(mod1.pred)
 
 ```r
 p <- ggplot(pp) + gg.opts
-p <- p + geom_tile(aes(x = x, y = y, fill = mod1.pred, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = mod1.pred, width = width, height = height))
 p <- p + coord_equal()
 p <- p + scale_fill_gradientn(colours = heat_hcl(1000))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
@@ -564,7 +481,7 @@ quantile(pp$mod1.pred)
 
 ```
 ##        0%       25%       50%       75%      100% 
-##   0.02172   2.62407  14.30549  63.41721 783.11917 
+##   0.01365   1.59088   8.75744  38.86258 480.76124 
 ```
 
 
@@ -599,15 +516,9 @@ Using a regular moving block bootstrap takes a rather long time, but can be achi
 
 
 ```r
-offset <- fitted(hn.model$ddf)[1] * pp$width * pp$height
-block.size <- 4
-n.boot <- 1000
-mod1.movblk <- dsm.var.movblk(mod1, preddata, n.boot, block.size = block.size, 
-    off.set = offset, bar = FALSE, bs.file = "mexico-bs.csv", ds.uncertainty = TRUE)
+mod1.movblk <- dsm.var.movblk(mod1, preddata, n.boot = 1000, block.size = 3, 
+    off.set = off.set, bar = FALSE, bs.file = "mexico-bs.csv", ds.uncertainty = TRUE)
 ```
-
-
-
 where the first argument is the model, the second is the data which we wish to predict over, and the third specifies the number of bootstrap resamples. The `block.size` argument gives the size of the moving blocks and `off.set` gives the effective area of the prediction cells. Setting `bar=TRUE` will print a progress bar to the screen (useful, but doesn't look nice in documents). The `bs.file` argument stores the per-resample results to be stored, then when the coefficient of variation is plotted (below) outliers can be removed (this is saved to file as often the full results are too big to store in memory while performing other computations). 
 
 Here we set `ds.uncertainty=TRUE` this generates new distance data (using the fitted detection function) in each bootstrap re-sample and then re-fits the detection function (accounting for uncertainty in estimating the effective strip widths and hence the prediction grid areas). When `ds.uncertainty=FALSE`, uncertainty in the detection function is included via the delta method. Note that the delta method assumes that the two variances that it combines are independent, this assumption is clearly violated. 
@@ -623,21 +534,22 @@ summary(mod1.movblk)
 ## Summary of bootstrap uncertainty in a density surface model
 ## Detection function uncertainty incorporated into boostrap.
 ## 
+## Boxplot coeff     : 1.5 
 ## Replicates        : 1000 
-## Outliers          : 176 
+## Outliers          : 215 
 ## Infinites         : 0 
 ## NAs               : 0 
 ## NaNs              : 0 
-## Usable replicates : 824 (82.4%)
+## Usable replicates : 785 (78.5%)
 ## 
 ## Percentile bootstrap confidence interval and median:
 ##     5% Median    95% 
-##   2023  29690 242636 
+##   9267  33006 214085 
 ## 
 ## 
-## Point estimate           : 76512 
-## Standard error           : 84412 
-## Coefficient of variation : 1.103 
+## Point estimate                 : 47034 
+## Standard error                 : 78840 
+## Coefficient of variation       : 1.676 
 ## 
 ```
 
@@ -648,7 +560,13 @@ We can also plot a map of the coefficient of variation to help visualise the unc
 
 
 ```r
-plot(mod1.movblk)
+plot.limits <- c(0, 1000)
+plot.breaks <- c(seq(0, 1, len = 100), seq(2, 10, 1), seq(11, 100, len = 10), 
+    seq(100, 1000, 100))
+legend.breaks <- c(seq(0, 1, len = 5), 10, 1000)
+
+plot(mod1.movblk, xlab = "Easting", ylab = "Northing", limits = plot.limits, 
+    breaks = plot.breaks, legend.breaks = legend.breaks)
 ```
 
 ![plot of chunk unnamed-chunk-17](mexico-figs/unnamed-chunk-17.png) 
@@ -657,7 +575,6 @@ One can also supply an additional `limits` argument that allows us to put both p
 
 Alternatively, we can use the approach of Williams et al (2011), which accounts for uncertainty in the effective strip width by including its derivative in as a random effect in the model. This method is henceforth known as "variance propogation".
 
-In order to use the method we must first re-format the data so that each row in the prediction grid and offset is an element of a list.
 
 
 ```r
@@ -665,17 +582,10 @@ preddata.varprop <- list()
 offset.varprop <- list()
 for (i in 1:nrow(preddata)) {
     preddata.varprop[[i]] <- preddata[i, ]
-    offset.varprop[[i]] <- offset[i]
+    offset.varprop[[i]] <- off.set
 }
-mod1.varprop <- dsm.var.prop(mod1, pred.data = preddata.varprop, 
-    off.set = offset.varprop)
+mod1.varprop <- dsm.var.prop(mod1, pred.data = preddata.varprop, off.set = offset.varprop)
 ```
-
-```
-## Warning: matrix not positive definite
-```
-
-
 
 We can now inspect this object in the same way as with the boostrap estimates:
 
@@ -685,21 +595,17 @@ summary(mod1.varprop)
 ```
 
 ```
-## Warning: matrix not positive definite
-```
-
-```
 ## Summary of uncertainty in a density surface model calculated
 ##  by variance propagation.
 ## 
 ## Quantiles of differences between fitted model and variance model
 ##      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-## -6.25e-12 -2.50e-13 -7.10e-14 -2.35e-13 -1.00e-14  2.06e-13 
+## -1.52e-11 -8.40e-13 -1.65e-13 -8.53e-13 -1.50e-14  1.20e-14 
 ## 
 ## 
-## Point estimate           : 76512 
-## Standard error           : 10601 
-## Coefficient of variation : 0.1386 
+## Point estimate                 : 47034 
+## Standard error                 : 10980 
+## Coefficient of variation       : 0.2335 
 ## 
 ```
 
@@ -709,7 +615,8 @@ We can also make a plot of the CVs, as above:
 
 
 ```r
-plot(mod1.varprop)
+plot(mod1.varprop, xlab = "Easting", ylab = "Northing", limits = plot.limits, 
+    breaks = plot.breaks, legend.breaks = legend.breaks)
 ```
 
 ![plot of chunk unnamed-chunk-20](mexico-figs/unnamed-chunk-20.png) 
@@ -727,16 +634,8 @@ The data set also contains a `depth` covariate (which we plotted above). We can 
 
 
 ```r
-mod2 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
-    y) + s(depth), obsdata = obsdata, segdata = segdata)
-```
-
-```
-## Warning: matrix not positive definite
-```
-
-```
-## Warning: matrix not positive definite
+mod2 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y) + s(depth), 
+    obsdata = obsdata, segdata = segdata)
 ```
 
 ```r
@@ -751,23 +650,23 @@ summary(mod2)
 ## 
 ## Summary of detection function
 ## 
-## Form:  Half-normal key function 
+## Form:  Hazard-rate key function 
 ## Number of observations :  47 
 ## Distance range         :  0  -  7847 
-## Detection function AIC :  841.5 
+## Detection function AIC :  841.3 
 ## 
 ##           Estimate     SE     CV
-## Average p   0.7488 0.0953 0.1273
+## Average p   0.5913 0.2224 0.3762
 ## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 47 
-## Number of segments with observations : 47 ( 100 %)
+## Number of segments                   : 394 
+## Number of segments with observations : 47 ( 11.93 %)
 ## R-sq.(adj)                           : 0.292 
 ## Deviance explained                   : 52.7%
-## GCV score                          : 39.122
+## GCV score                          : 66.164
 ## 
 ```
 
@@ -781,8 +680,7 @@ mod2.pred <- dsm.predict(mod2, preddata, off = off.set)
 pp <- cbind(preddata, mod2.pred)
 p <- ggplot(pp) + gg.opts
 p <- p + labs(fill = "Abundance")
-p <- p + geom_tile(aes(x = x, y = y, fill = mod2.pred, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = mod2.pred, width = width, height = height))
 p <- p + coord_equal()
 p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
@@ -811,9 +709,8 @@ Up until this point, the response has been assumed to be quasi-Poisson. Response
 
 
 ```r
-mod3 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
-    y), obsdata = obsdata, segdata = segdata, model.defn = list(fn = "gam", 
-    family = "Tweedie", family.pars = list(p = 1.2)))
+mod3 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
+    segdata = segdata, model.defn = list(fn = "gam", family = "Tweedie", family.pars = list(p = 1.2)))
 ```
 
 ```
@@ -832,23 +729,23 @@ summary(mod3)
 ## 
 ## Summary of detection function
 ## 
-## Form:  Half-normal key function 
+## Form:  Hazard-rate key function 
 ## Number of observations :  47 
 ## Distance range         :  0  -  7847 
-## Detection function AIC :  841.5 
+## Detection function AIC :  841.3 
 ## 
 ##           Estimate     SE     CV
-## Average p   0.7488 0.0953 0.1273
+## Average p   0.5913 0.2224 0.3762
 ## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 47 
-## Number of segments with observations : 47 ( 100 %)
+## Number of segments                   : 394 
+## Number of segments with observations : 47 ( 11.93 %)
 ## R-sq.(adj)                           : 0.0531 
 ## Deviance explained                   : 47.9%
-## GCV score                          : 23.284
+## GCV score                          : 35.451
 ## 
 ```
 
@@ -895,8 +792,8 @@ We can run a model with both the `depth` covariate along with a spatial smooth u
 
 
 ```r
-mod4 <- dsm.fit(hn.model$ddf, response = "indiv", formula = ~s(x, 
-    y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + s(depth), obsdata = obsdata, 
+mod4 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y, bs = "so", 
+    k = 10, xt = list(bnd = list(survey.area))) + s(depth), obsdata = obsdata, 
     segdata = segdata, model.defn = list(fn = "gam", family = "quasipoisson", 
         knots = soap.knots))
 ```
@@ -921,23 +818,23 @@ summary(mod4)
 ## 
 ## Summary of detection function
 ## 
-## Form:  Half-normal key function 
+## Form:  Hazard-rate key function 
 ## Number of observations :  47 
 ## Distance range         :  0  -  7847 
-## Detection function AIC :  841.5 
+## Detection function AIC :  841.3 
 ## 
 ##           Estimate     SE     CV
-## Average p   0.7488 0.0953 0.1273
+## Average p   0.5913 0.2224 0.3762
 ## 
 ## Summary of GAM
 ## 
 ## Formula:  N ~ s(x, y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 47 
-## Number of segments with observations : 47 ( 100 %)
+## Number of segments                   : 394 
+## Number of segments with observations : 47 ( 11.93 %)
 ## R-sq.(adj)                           : 0.201 
 ## Deviance explained                   : 47.5%
-## GCV score                          : 44.734
+## GCV score                          : 75.655
 ## 
 ```
 
@@ -953,8 +850,7 @@ mod4.pred <- dsm.predict(mod4, preddata, off = off.set)
 pp <- cbind(preddata, mod4.pred)
 
 p <- ggplot(pp) + gg.opts
-p <- p + geom_tile(aes(x = x, y = y, fill = mod4.pred, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = mod4.pred, width = width, height = height))
 p <- p + coord_equal()
 p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
@@ -1057,8 +953,8 @@ We fit the model as above, simply replacing the `ddf` model object:
 
 
 ```r
-mod5 <- dsm.fit(hr.beau.model$ddf, response = "indiv", formula = ~s(x, 
-    y), obsdata = obsdata, segdata = segdata)
+mod5 <- dsm.fit(hr.beau.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
+    segdata = segdata)
 summary(mod5)
 ```
 
@@ -1082,8 +978,8 @@ summary(mod5)
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 47 
-## Number of segments with observations : 47 ( 100 %)
+## Number of segments                   : 394 
+## Number of segments with observations : 47 ( 11.93 %)
 ## R-sq.(adj)                           : 0.119 
 ## Deviance explained                   : 40.7%
 ## GCV score                          : 81.573
@@ -1102,8 +998,7 @@ mod5.pred <- dsm.predict(mod5, preddata, off = off.set)
 pp <- cbind(preddata, mod5.pred)
 
 p <- ggplot(pp) + gg.opts
-p <- p + geom_tile(aes(x = x, y = y, fill = mod5.pred, width = width, 
-    height = height))
+p <- p + geom_tile(aes(x = x, y = y, fill = mod5.pred, width = width, height = height))
 p <- p + coord_equal()
 p <- p + scale_fill_gradientn(colours = heat_hcl(20))
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
