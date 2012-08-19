@@ -10,12 +10,28 @@ The data set consists of observations of dolphins in the Gulf of Mexico. The ana
 
 The intention here is to highlight the features of the `dsm` package, rather than perform a full analysis of the data. For that reason, some important steps (such as model checking) are not fully explored.
 
-Before we start, we load some `R` libraries and set some options: 
+Familiarity with density surface modelling is assumed (see, e.g. Hedley and Buckland, 2004).
 
+Before we start, we load some `R` libraries and set some options: 
 
 ```r
 library(ggplot2)
 library(vcd)
+```
+
+```
+## Loading required package: MASS
+```
+
+```
+## Loading required package: grid
+```
+
+```
+## Loading required package: colorspace
+```
+
+```r
 gg.opts <- opts(panel.grid.major = theme_blank(), panel.grid.minor = theme_blank(), 
     panel.background = theme_rect())
 # maps
@@ -25,23 +41,40 @@ set.seed(11123)
 ```
 
 
-
-
 ## Getting the data into `R`
 
 ### Survey area
 
 The `R` package `maptools` can be used to load the survey region shape file.
 
-
 ```r
 library(maptools)
+```
+
+```
+## Loading required package: foreign
+```
+
+```
+## Loading required package: sp
+```
+
+```
+## Loading required package: lattice
+```
+
+```
+## Checking rgeos availability: FALSE Note: when rgeos is not available,
+## polygon geometry computations in maptools depend on gpclib, which has a
+## restricted licence. It is disabled by default; to enable gpclib, type
+## gpclibPermit()
+```
+
+```r
 survey.area <- readShapeSpatial("data/Study_ar")
 survey.area <- data.frame(survey.area@polygons[[1]]@Polygons[[1]]@coords)
 names(survey.area) <- c("longitude", "latitude")
 ```
-
-
 
 
 Note that we ignore the file type extension in the call to `readShapeSpatial` and then we discard most of the information in the returned object, since we just require the latitude and longitude of the points which bound the survey region.
@@ -49,7 +82,6 @@ Note that we ignore the file type extension in the call to `readShapeSpatial` an
 ### Observation and segment data
 
 All of the data for this analysis has been nicely pre-formatted and can be found in `data/dolphins.RData`. Loading up that data, we can see that it contains four data frames, the first few lines of each are shown:
-
 
 ```r
 load("data/dolphins.RData")
@@ -99,13 +131,13 @@ head(obsdata)
 ```
 
 ```
-##   object Sample.Label size distance Effort
-## 1      1   19960417-1    0        0  13800
-## 2      2   19960417-2    0        0  14000
-## 3      3   19960417-3    0        0  14000
-## 4      4   19960417-4    0        0  13900
-## 5      5   19960417-5    0        0  13800
-## 6      6   19960417-6    0        0  13800
+##     object Sample.Label size distance Effort
+## 45      45   19960421-9   21   3296.6  36300
+## 61      61   19960423-7  150    929.2  17800
+## 63      63   19960423-9  125   6051.0  21000
+## 85      85   19960427-1   75   5499.7  21800
+## 114    114   19960430-8   50   7259.0  13400
+## 120    120   19960501-5   45   1454.8  20900
 ```
 
 ```r
@@ -122,12 +154,9 @@ head(preddata)
 ## 6    29.92    -87.75    14  54888 322546 32126  37065
 ```
 
-
-
 `distdata` holds the distance sampling data which will be used to fit the detection function. `segdata` holds the segment data: the transects have already been "chopped" into segments. `obsdata` holds the observations which have already been aggregated to the segments and `preddata` holds the prediction grid (which includes all the covariates that we need).
 
 The below figure shows the survey area with the transect lines overlaid (using data from `segdata`).
-
 
 
 ```r
@@ -153,7 +182,6 @@ It is also important to note that the area of the prediction cells must be inclu
 
 We give an example of converting the survey area here to show that this is a simple process:
 
-
 ```r
 # centroid
 lon0 <- -88.31951
@@ -170,8 +198,6 @@ survey.area <- data.frame(x = 1000 * sa.tmp$km.e, y = 1000 * sa.tmp$km.n)
 rm(sa.tmp)
 ```
 
-
-
 The function `latlong2km` makes this conversion simple (thanks Simon N. Wood for providing code).
 
 Note that use the convention that the directions are named `x` and `y`, to avoid confusion with latitude and longitude.
@@ -183,7 +209,6 @@ Using latitude and longitude when performing spatial smoothing can be problemati
 ### Distance data
 
 The top panels of the below figure show histograms of observed distances and group size and the bottom panels show the relationship between observed distance and observed group size, and the relationship between observed distance and Beaufort sea state. The plots show that there is some relationship between size and observed distance to be explored since as one would expect, smaller groups seem to be seen at smaller distances and larger groups further away. We can also see the effect of sea state on observed distances.
-
 
 
 ```r
@@ -224,12 +249,9 @@ par(o)
 
 
 
-
-
 ### Spatial data
 
 Looking separately at the at the spatial data without thinking about the distances, we can see the distribution of group size in space in the below figure. In the plot the size of the circles indicates the size of the group in the observation, we can see that there are rather large areas with no observations, which might cause our variance estimates to be rather large.
-
 
 
 ```r
@@ -250,7 +272,6 @@ print(p)
 We will use depth later as an explanatory covariate in our spatial model. The next plot shows the raw depth data.
 
 
-
 ```r
 p <- ggplot(preddata)
 p <- p + gg.opts
@@ -264,7 +285,6 @@ print(p)
 
 
 Combining the above two plots yields:
-
 
 ```r
 p <- ggplot(preddata)
@@ -289,16 +309,12 @@ Using the `ds` function in `Distance`, we can automatically select the number of
 
 First, loading the library:
 
-
 ```r
 suppressPackageStartupMessages(library(Distance))
 ```
 
 
-
-
 We can then fit a detection function with hazard-rate key with no adjustment terms: 
-
 
 ```r
 hr.model <- ds(distdata, max(distdata$distance), key = "hr", adjustment = NULL)
@@ -309,7 +325,7 @@ hr.model <- ds(distdata, max(distdata$distance), key = "hr", adjustment = NULL)
 ```
 
 ```
-## AIC= 841.252691107363
+## AIC= 841.253
 ```
 
 ```
@@ -343,10 +359,7 @@ summary(hr.model)
 ## N in covered region  79.4879 30.8073 0.3876
 ```
 
-
-
 Note that the line `N in covered region` refers to groups rather than individuals (and without accounting for any spatial effects).
-
 
 
 ```r
@@ -369,14 +382,9 @@ We begin with a very simple model. `dsm` allows for the response to be either ab
 
 Running the model:
 
-
 ```r
 mod1 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
     segdata = segdata)
-```
-
-```
-## Warning: matrix not positive definite
 ```
 
 ```r
@@ -403,8 +411,8 @@ summary(mod1)
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
 ## R-sq.(adj)                           : 0.113 
 ## Deviance explained                   :   44%
 ## GCV score                          : 72.698
@@ -412,10 +420,7 @@ summary(mod1)
 ```
 
 
-
-
 Create the offset --  the area of each cell multiplied by the probability of detection (this is logged inside `dsm.predict`).
-
 
 ```r
 # each prediction cell is 444km2
@@ -423,28 +428,19 @@ off.set <- fitted(hr.model$ddf)[1] * 444 * 1000 * 1000
 ```
 
 
-
-
 We can then make the predictions over the grid we imported above.
-
 
 ```r
 mod1.pred <- dsm.predict(mod1, preddata, off = off.set)
 ```
 
-
-
 Below is a map of the predicted abundance. Before plotting, we bind on the predicitons to the data used to create them:
-
 
 ```r
 pp <- cbind(preddata, mod1.pred)
 ```
 
-
-
 We can calculate abundance (of groups) over the survey area by simply summing these predictions:
-
 
 ```r
 sum(mod1.pred)
@@ -453,9 +449,6 @@ sum(mod1.pred)
 ```
 ## [1] 47034
 ```
-
-
-
 
 
 
@@ -474,7 +467,6 @@ print(p)
 
 Quartiles for the predicted values were:
 
-
 ```r
 quantile(pp$mod1.pred)
 ```
@@ -485,26 +477,10 @@ quantile(pp$mod1.pred)
 ```
 
 
-
-
 We can also look at diagnostic plots for the model.
-
 
 ```r
 dsm.check(mod1)
-```
-
-```
-## Warning: matrix not positive definite
-```
-
-```
-## Warning: matrix not positive definite
-```
-
-```
-## Warning: data length [31] is not a sub-multiple or multiple of the number
-## of rows [30]
 ```
 
 ![Diagnostic plots for `mod1`.](mexico-figs/mod1-check.png) 
@@ -514,17 +490,17 @@ We can calculate uncertainty in our estimates of abundance using three different
 
 Using a regular moving block bootstrap takes a rather long time, but can be achieved with the following:
 
-
 ```r
-mod1.movblk <- dsm.var.movblk(mod1, preddata, n.boot = 1000, block.size = 3, 
-    off.set = off.set, bar = FALSE, bs.file = "mexico-bs.csv", ds.uncertainty = TRUE)
+mod1.movblk <- dsm.var.movblk(mod1, preddata, n.boot = 500, block.size = 3, 
+    samp.unit.name = "Transect.Label", off.set = off.set, bar = FALSE, bs.file = "mexico-bs.csv", 
+    ds.uncertainty = TRUE)
 ```
+
 where the first argument is the model, the second is the data which we wish to predict over, and the third specifies the number of bootstrap resamples. The `block.size` argument gives the size of the moving blocks and `off.set` gives the effective area of the prediction cells. Setting `bar=TRUE` will print a progress bar to the screen (useful, but doesn't look nice in documents). The `bs.file` argument stores the per-resample results to be stored, then when the coefficient of variation is plotted (below) outliers can be removed (this is saved to file as often the full results are too big to store in memory while performing other computations). 
 
 Here we set `ds.uncertainty=TRUE` this generates new distance data (using the fitted detection function) in each bootstrap re-sample and then re-fits the detection function (accounting for uncertainty in estimating the effective strip widths and hence the prediction grid areas). When `ds.uncertainty=FALSE`, uncertainty in the detection function is included via the delta method. Note that the delta method assumes that the two variances that it combines are independent, this assumption is clearly violated. 
 
 It is possible that there may be large outliers in the bootstrap results (as well as results which are infinite or `NA`), these are removed before calculating the variance. Any removed resamples are reported in the `summary`, along with the estimated variance:
-
 
 ```r
 summary(mod1.movblk)
@@ -535,29 +511,26 @@ summary(mod1.movblk)
 ## Detection function uncertainty incorporated into boostrap.
 ## 
 ## Boxplot coeff     : 1.5 
-## Replicates        : 1000 
-## Outliers          : 215 
+## Replicates        : 500 
+## Outliers          : 108 
 ## Infinites         : 0 
 ## NAs               : 0 
 ## NaNs              : 0 
-## Usable replicates : 785 (78.5%)
+## Usable replicates : 392 (78.4%)
 ## 
 ## Percentile bootstrap confidence interval and median:
 ##     5% Median    95% 
-##   9267  33006 214085 
+##  10214  34194 291065 
 ## 
 ## 
 ## Point estimate                 : 47034 
-## Standard error                 : 78840 
-## Coefficient of variation       : 1.676 
+## Standard error                 : 116832 
+## Coefficient of variation       : 2.484 
 ## 
 ```
 
 
-
-
 We can also plot a map of the coefficient of variation to help visualise the uncertainty as it varies around the area:
-
 
 ```r
 plot.limits <- c(0, 1000)
@@ -576,7 +549,6 @@ One can also supply an additional `limits` argument that allows us to put both p
 Alternatively, we can use the approach of Williams et al (2011), which accounts for uncertainty in the effective strip width by including its derivative in as a random effect in the model. This method is henceforth known as "variance propogation".
 
 
-
 ```r
 preddata.varprop <- list()
 offset.varprop <- list()
@@ -589,7 +561,6 @@ mod1.varprop <- dsm.var.prop(mod1, pred.data = preddata.varprop, off.set = offse
 
 We can now inspect this object in the same way as with the boostrap estimates:
 
-
 ```r
 summary(mod1.varprop)
 ```
@@ -600,7 +571,12 @@ summary(mod1.varprop)
 ## 
 ## Quantiles of differences between fitted model and variance model
 ##      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-## -1.52e-11 -8.40e-13 -1.65e-13 -8.53e-13 -1.50e-14  1.20e-14 
+## -1.77e-13  2.10e-14  1.18e-13  7.41e-13  7.81e-13  1.39e-11 
+## 
+## Approximate asymptotic confidence interval:
+##    5%  Mean   95% 
+## 29945 47034 73875 
+## (Using delta method)
 ## 
 ## 
 ## Point estimate                 : 47034 
@@ -609,10 +585,7 @@ summary(mod1.varprop)
 ## 
 ```
 
-
-
 We can also make a plot of the CVs, as above:
-
 
 ```r
 plot(mod1.varprop, xlab = "Easting", ylab = "Northing", limits = plot.limits, 
@@ -622,16 +595,13 @@ plot(mod1.varprop, xlab = "Easting", ylab = "Northing", limits = plot.limits,
 ![plot of chunk unnamed-chunk-20](mexico-figs/unnamed-chunk-20.png) 
 
 
-Comparing the two methods, we can see that...
-
-
+It looks as though the moving block bootstrap gives much higher estimates of the coefficient of variation, this is an ongoing area of research and will be addressed in publications that are in preparation at the moment. For now it is advised that the moving block bootstraps will, at least, give (in some cases extremely) conservative estimates of the uncertainty in the model.
 
 
 
 ### Adding another covariate to the spatial model
 
 The data set also contains a `depth` covariate (which we plotted above). We can include in the model very simply:
-
 
 ```r
 mod2 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y) + s(depth), 
@@ -662,18 +632,15 @@ summary(mod2)
 ## 
 ## Formula:  N ~ s(x, y) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
 ## R-sq.(adj)                           : 0.292 
 ## Deviance explained                   : 52.7%
 ## GCV score                          : 66.164
 ## 
 ```
 
-
-
 Again we can plot this:
-
 
 ```r
 mod2.pred <- dsm.predict(mod2, preddata, off = off.set)
@@ -692,7 +659,6 @@ print(p)
 
 We can also look at the relationship between depth and abundance:
 
-
 ```r
 plot(mod2$result, select = 2)
 ```
@@ -707,14 +673,9 @@ Omitting the argument `select` gives plots of all the smooth terms, one at a tim
 
 Up until this point, the response has been assumed to be quasi-Poisson. Response distributions other than the Tweedie can be used, for example the Tweedie distribution. If the Tweedie is used, then the `p` parameter must be specified. Mark Bravington (via personal communication) suggests the use of `p=1.2` for marine mammal work. The choice of `p` is only sensitive to the first decimal place, so a quick search can be performed by simply comparing the AIC of the resulting fits.
 
-
 ```r
 mod3 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
     segdata = segdata, model.defn = list(fn = "gam", family = "Tweedie", family.pars = list(p = 1.2)))
-```
-
-```
-## Warning: matrix not positive definite
 ```
 
 ```r
@@ -741,44 +702,39 @@ summary(mod3)
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
 ## R-sq.(adj)                           : 0.0531 
 ## Deviance explained                   : 47.9%
 ## GCV score                          : 35.451
 ## 
 ```
 
-
-
 Note that we have to full specify the `model.defn` list here, since the default values won't be passed through otherwise.
 
 
 ***Soap film smoothing***
 
-In order to account for a complex region (i.e. a region that includes peninsulae) we can use the soap film smoother. This is provided by the package `soap` (see references, below). First, loading the package:
-
+To account for a complex region (i.e. a region that includes peninsulae) we can use the soap film smoother. This is provided by the package `soap` (see references, below). First, loading the package:
 
 ```r
 library(soap)
 ```
 
-
+```
+## This is soap 0.1-5 
+```
 
 
 In order to use a soap film smoother for the spatial part of the model we must create a set of knots for the smoother to use. This is easily done using the `make_soap_grid()` function in `dsm`:
-
 
 ```r
 soap.knots <- make_soap_grid(survey.area, c(11, 6))
 ```
 
-
-
 where the second argument specifies the size of the grid that will be used to create the knots (knots in the grid outside of `survey.area` are removed).
 
 As we saw in the exploratory analysis, some of the transect lines are outside of the survey area. These will cause the soap film smoother to fail, so we remove them:
-
 
 ```r
 onoff <- inSide(x = segdata$x, y = segdata$y, bnd = survey.area)
@@ -786,24 +742,13 @@ segdata <- segdata[onoff, ]
 ```
 
 
-
-
 We can run a model with both the `depth` covariate along with a spatial smooth utilising the soap film smoother:
-
 
 ```r
 mod4 <- dsm.fit(hr.model$ddf, response = "indiv", formula = ~s(x, y, bs = "so", 
     k = 10, xt = list(bnd = list(survey.area))) + s(depth), obsdata = obsdata, 
     segdata = segdata, model.defn = list(fn = "gam", family = "quasipoisson", 
         knots = soap.knots))
-```
-
-```
-## Warning: matrix not positive definite
-```
-
-```
-## Warning: matrix not positive definite
 ```
 
 ```r
@@ -830,19 +775,16 @@ summary(mod4)
 ## 
 ## Formula:  N ~ s(x, y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + s(depth) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
-## R-sq.(adj)                           : 0.201 
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
+## R-sq.(adj)                           : 0.202 
 ## Deviance explained                   : 47.5%
-## GCV score                          : 75.655
+## GCV score                          : 75.577
 ## 
 ```
 
 
-
-
 Comparing predictions from the model that included depth, we can see that the soap film has prevented some of the extreme values (especially in the lower right corner of the survey area).
-
 
 
 ```r
@@ -865,17 +807,9 @@ print(p)
 
 It is common to include covariates in the detection function (so-called Multiple Covariate Distance Sampling or MCDS). In this dataset there is one covariate which is collected for each individual, that is the Beaufort sea state. We can fit hazard-rate and half-normal detection functions with the sea state included as a factor covariate as follows:
 
-
 ```r
 hr.beau.model <- ds(distdata, max(distdata$distance), formula = ~as.factor(beaufort), 
     key = "hr", adjustment = NULL)
-```
-
-```
-## No survey area information supplied, only estimating detection function.
-```
-
-```r
 summary(hr.beau.model)
 ```
 
@@ -913,7 +847,6 @@ hn.beau.model <- ds(distdata, max(distdata$distance), formula = ~as.factor(beauf
 
 ```
 ## First partial hessian is singular; using second-partial hessian
-## No survey area information supplied, only estimating detection function.
 ```
 
 ```r
@@ -933,7 +866,7 @@ summary(hn.beau.model)
 ## Scale Coefficients:  
 ##                      estimate        se
 ## (Intercept)           8.19355    0.3145
-## as.factor(beaufort)2 11.62796 4105.6059
+## as.factor(beaufort)2 11.62796 4105.7411
 ## as.factor(beaufort)3  0.41674    0.5460
 ## as.factor(beaufort)4 -0.06494    0.4692
 ## as.factor(beaufort)5  0.38350    0.9272
@@ -943,18 +876,18 @@ summary(hn.beau.model)
 ## N in covered region  68.4208 10.42545 0.1524
 ```
 
-
-
 Note that we opt to not use adjustments with the covariate model since we cannot ensure that the detection function will remain monotonic if both covariates and adjustment terms are used.
 
-The above output shows that there were some problems with fitting the half-normal (the Hessian was singular, possibly indicating that there were convergence issues). For that reason (and for variety) we use the hazard rate model.
+The above output shows that there were some problems with fitting the half-normal (the warning message indicates that there may have been convergence issues in the fitting procedure). For that reason (and for variety) we use the hazard rate model.
 
 We fit the model as above, simply replacing the `ddf` model object:
-
 
 ```r
 mod5 <- dsm.fit(hr.beau.model$ddf, response = "indiv", formula = ~s(x, y), obsdata = obsdata, 
     segdata = segdata)
+```
+
+```r
 summary(mod5)
 ```
 
@@ -978,20 +911,17 @@ summary(mod5)
 ## 
 ## Formula:  N ~ s(x, y) + offset(off.set) 
 ## 
-## Number of segments                   : 394 
-## Number of segments with observations : 47 ( 11.93 %)
+## Number of segments                   : 47 
+## Number of segments with observations : 47 ( 100 %)
 ## R-sq.(adj)                           : 0.119 
 ## Deviance explained                   : 40.7%
 ## GCV score                          : 81.573
 ## 
 ```
 
-
-
-Note that for models where there are covariates at the individual level we cannot calculate the variance via the variance propagation method of Williams et al (2010), but rather must resort to the moving block bootstrap. Other than this, all of the above models can be fitted.
+Note that for models where there are covariates at the individual level we cannot calculate the variance via the variance propagation method of Williams et al (2011), but rather must resort to the moving block bootstrap. Other than this, all of the above models can be fitted.
 
 A plot of predicitons from the covariate model:
-
 
 ```r
 mod5.pred <- dsm.predict(mod5, preddata, off = off.set)
@@ -1011,11 +941,17 @@ print(p)
 
 ## Conclusions
 
-This document has hopefully shown that the `dsm` package is a versatile and relatively easy-to-use package for the analysis of spatial distance sampling data.
+This document has hopefully shown that the `dsm` package is a versatile and relatively easy-to-use package for the analysis of spatial distance sampling data. Note that there are many possible models that can be fitted using `dsm` and that the aim here was to show just a few of the options. Results from the models can be rather different, so care must be taken in performing model selection and discrimination. 
 
 
-## References and notes
+## Notes
  * `maptools` relies on GDAL, instructions for how to get this to work on Mac OS can be found at [here](http://lostingeospace.blogspot.com/2011/08/rgeos-on-macos-x.html).
  * `Distance` is available at [http://github.com/dill/Distance](http://github.com/dill/Distance) as well as on CRAN.
  * `dsm` is available (along with some documentation and hints) at [http://github.com/dill/dsm](http://github.com/dill/dsm).
  * `soap` is not available on CRAN, but can be downloaded from [Simon Wood's website](http://www.maths.bath.ac.uk/~sw283/simon/software.html).
+
+## References
+
+ * Williams, R., Hedley, S.L., Branch, T.A., Bravington, M.V., Zerbini, A.N. & Findlay, K.P. (2011) Chilean Blue Whales as a Case Study to Illustrate Methods to Estimate Abundance and Evaluate Conservation Status of Rare Species. Conservation Biology, 25, 526–535.
+ * Hedley, S.L. & Buckland, S.T. (2004) Spatial models for line transect sampling. Journal of Agricultural, Biological, and Environmental Statistics, 9, 181–199.
+
