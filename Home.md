@@ -5,7 +5,7 @@
 Pages:
  * [Quick guide to DSM](wiki/QuickDSMguide)
  * [Example analyses](wiki/Examples)
-
+ * [``## Warning: matrix not positive definite`` messages](wiki/WarningMatrixNotPositiveDefinite)
 
 
 
