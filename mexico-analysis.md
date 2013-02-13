@@ -45,7 +45,11 @@ library(dsm)
 ```
 
 ```
-## This is mrds 2.0.9 Built: R 2.15.2; ; 2012-12-10 10:15:50 UTC; unix
+## Loading required package: parallel
+```
+
+```
+## This is mrds 2.1.0 Built: R 2.15.2; ; 2013-01-24 04:04:13 UTC; unix
 ```
 
 ```
@@ -53,11 +57,15 @@ library(dsm)
 ```
 
 ```
+## Loading required package: methods
+```
+
+```
 ## Loading required package: Distance
 ```
 
 ```
-## This is dsm 2.0 Built: R 2.15.2; ; 2013-01-09 17:42:42 UTC; unix
+## This is dsm 2.0 Built: R 2.15.2; ; 2013-01-28 19:37:37 UTC; unix
 ```
 
 ```r
@@ -382,7 +390,7 @@ summary(mod1)
 ## 
 ## Formula:
 ## N ~ s(x, y) + offset(off.set)
-## <environment: 0x1075eabf0>
+## <environment: 0x108e42008>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -424,14 +432,6 @@ Then plotting:
 p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod1.pred, width = width, height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(1000))
-```
-
-```
-## Error: could not find function "heat_hcl"
-```
-
-```r
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
 p <- p + labs(fill = "Abundance")
 print(p)
@@ -458,6 +458,8 @@ We can also look at diagnostic plots for the model.
 gam.check(mod1)
 ```
 
+![<small>Diagnostic plots for `mod1`.</small>](mexico-figs/mod1-check.png) 
+
 ```
 ## 
 ## Method: GCV   Optimizer: outer newton
@@ -472,8 +474,6 @@ gam.check(mod1)
 ##           k'   edf k-index p-value
 ## s(x,y) 29.00 26.06    1.02    0.98
 ```
-
-![<small>Diagnostic plots for `mod1`.</small>](mexico-figs/mod1-check.png) 
 
 These show that there is some deviation in the Q-Q plot. The "line" of points in the plot of the residuals vs. linear predictor plot corresponds to the zeros in the data.
 
@@ -538,7 +538,7 @@ summary(mod2)
 ## 
 ## Formula:
 ## N ~ s(x, y, k = 10) + s(depth, k = 20) + offset(off.set)
-## <environment: 0x108e3df08>
+## <environment: 0x10981b708>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -570,14 +570,6 @@ p <- ggplot(pp) + gg.opts
 p <- p + labs(fill = "Abundance")
 p <- p + geom_tile(aes(x = x, y = y, fill = mod2.pred, width = width, height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20))
-```
-
-```
-## Error: could not find function "heat_hcl"
-```
-
-```r
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
 print(p)
 ```
@@ -613,7 +605,7 @@ summary(mod3)
 ## 
 ## Formula:
 ## N ~ s(x, y) + offset(off.set)
-## <environment: 0x10a1d81c8>
+## <environment: 0x1096543c8>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -657,7 +649,7 @@ summary(mod3)
 ## 
 ## Formula:
 ## N ~ s(x, y) + offset(off.set)
-## <environment: 0x11ed2a460>
+## <environment: 0x109db7f08>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -736,27 +728,6 @@ We can run a model with both the `depth` covariate along with a spatial (soap fi
 ```r
 mod4 <- dsm(N ~ s(x, y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + 
     s(depth), hr.model, segdata, obsdata, knots = soap.knots)
-```
-
-```
-## Loading required package: Matrix
-```
-
-```
-## Loading required package: lattice
-```
-
-```
-## Attaching package: 'Matrix'
-```
-
-```
-## The following object(s) are masked from 'package:stats':
-## 
-## toeplitz
-```
-
-```r
 summary(mod4)
 ```
 
@@ -768,7 +739,7 @@ summary(mod4)
 ## Formula:
 ## N ~ s(x, y, bs = "so", k = 10, xt = list(bnd = list(survey.area))) + 
 ##     s(depth) + offset(off.set)
-## <environment: 0x10a2be6d0>
+## <environment: 0x123b1d1c0>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -800,14 +771,6 @@ pp <- cbind(preddata, mod4.pred)
 p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod4.pred, width = width, height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20))
-```
-
-```
-## Error: could not find function "heat_hcl"
-```
-
-```r
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
 p <- p + labs(fill = "Abundance")
 print(p)
@@ -869,7 +832,7 @@ summary(mod5)
 ## 
 ## Formula:
 ## Nhat ~ s(x, y) + offset(off.set)
-## <environment: 0x123e7fd58>
+## <environment: 0x11e8d1bc8>
 ## 
 ## Parametric coefficients:
 ##             Estimate Std. Error t value Pr(>|t|)    
@@ -898,14 +861,6 @@ pp <- cbind(preddata, mod5.pred)
 p <- ggplot(pp) + gg.opts
 p <- p + geom_tile(aes(x = x, y = y, fill = mod5.pred, width = width, height = height))
 p <- p + coord_equal()
-p <- p + scale_fill_gradientn(colours = heat_hcl(20))
-```
-
-```
-## Error: could not find function "heat_hcl"
-```
-
-```r
 p <- p + geom_path(aes(x = x, y = y), data = survey.area)
 p <- p + labs(fill = "Abundance")
 print(p)
