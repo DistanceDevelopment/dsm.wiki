@@ -1,4 +1,4 @@
 Here live some examples of `dsm` analyses that you can use to familiarise yourself with the package.
 
- * [Gulf of Mexico dolphin data](mexico-analysis)
+ * [Gulf of Mexico pantropical spotted dolphin data](mexico-analysis)
  * more soon!
