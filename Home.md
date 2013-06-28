@@ -7,4 +7,4 @@ Pages:
  * [Example analyses](wiki/Examples)
  * [what's new in `dsm` version 2?](http://dill.github.com/talks/dsm-2.pdf) -- talk given at CREEM, University of St Andrews, 2012
  * [``## Warning: matrix not positive definite`` messages](wiki/WarningMatrixNotPositiveDefinite)
-
+ * [Getting the latest version of `dsm`](wiki/LatestVersion)
