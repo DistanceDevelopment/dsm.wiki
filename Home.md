@@ -7,6 +7,7 @@
 Pages:
 
  * [Example analyses](wiki/Examples)
+ * [Accounting for correlation in DSMs](http://dill.github.io/talks/corr-talk/talk.html) -- talk to RUWPA, University of St Andrews, 29 July 2013
  * [what's new in `dsm` version 2?](http://dill.github.com/talks/dsm-2.pdf) -- talk given at CREEM, University of St Andrews, 2012
  * [Presence/absence models](wiki/PresenceAbsenceModels)
  * [Using data from strip transect surveys](wiki/StripTransects)
