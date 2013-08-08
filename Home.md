@@ -14,10 +14,10 @@ Pages in the wiki are listed below, according to theme. Please contact me if you
  * [Getting the latest version of `dsm`](wiki/LatestVersion)
 
 ## Modelling particular kinds of data
- * [Presence/absence models](wiki/PresenceAbsenceModels)
- * [Using data from strip transect surveys](wiki/StripTransects)
  * [Dealing with unusual transect shapes](wiki/Weirdtransectshapes) -- what to do when your transects turn corners etc, including one-sided transects.
  * [Accounting for correlation in DSMs](http://dill.github.io/talks/corr-talk/talk.html) -- talk to RUWPA, University of St Andrews, 29 July 2013
+ * [Presence/absence models](wiki/PresenceAbsenceModels) -- COMING SOON
+ * [Using data from strip transect surveys](wiki/StripTransects) -- COMING SOON
 
 ## More technical information
  * [Estimating variance analytically for predictions in GAMs/DSMs](http://dill.github.io/papers/dsm-paper-AppendixB.pdf) -- overview of how uncertainty can be calculated for predicted abundance. Also includes explanation of the "variance propagation" method for including detection function uncertainty in a GAM.
