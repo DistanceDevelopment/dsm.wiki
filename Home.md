@@ -10,6 +10,7 @@ Pages in the wiki are listed below, according to theme. Please contact me if you
 
  * [Spatial models for distance sampling data: recent developments and future directions](http://dill.github.io/papers/dsm-paper.pdf) -- "introduction to DSMs" paper, accepted for publication in [Methods in Ecology and Evolution](http://onlinelibrary.wiley.com/doi/10.1111/2041-210X.12105/abstract)
  * [Example analyses](wiki/Examples)
+ * [`dsm` documentation](http://dill.github.io/dsm/staticdocs/) -- online version of the documentation shipped with the package
  * [Data format](wiki/DataFormat) -- how to get your data into the correct format to use with `dsm`
  * [What's new in `dsm` version 2?](http://dill.github.com/talks/dsm-2.pdf) -- talk given at CREEM, University of St Andrews, 2012
  * [Getting the latest version of `dsm`](wiki/LatestVersion)
