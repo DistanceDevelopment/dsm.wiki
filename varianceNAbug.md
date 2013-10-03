@@ -13,4 +13,5 @@ The following code will remove any rows of the variable ``pred`` that have ``NA`
 pred <- pred[apply(pred,1,function(x){!any(is.na(x))}),]
 ```
 
+This is a temporary work-around and will be fixed in the next version of `dsm`.
 
