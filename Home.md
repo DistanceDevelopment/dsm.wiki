@@ -26,3 +26,4 @@ Pages in the wiki are listed below, according to theme. Please contact me if you
 
 ## Known issues/problems
  * [``## Warning: matrix not positive definite`` messages](wiki/WarningMatrixNotPositiveDefinite)
+ * [``Error in if (x0[i] == 0) 1 else x0[i] : missing value where TRUE/FALSE needed`` message](wiki/varianceNAbug) when using ``dsm.var.prop`` or ``dsm.var.gam``
