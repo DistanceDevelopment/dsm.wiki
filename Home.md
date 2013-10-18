@@ -23,6 +23,7 @@ Pages in the wiki are listed below, according to theme. Please contact me if you
 
 ## More technical information
  * [Estimating variance analytically for predictions in GAMs/DSMs](http://dill.github.io/papers/dsm-paper-AppendixB.pdf) -- overview of how uncertainty can be calculated for predicted abundance. Also includes explanation of the "variance propagation" method for including detection function uncertainty in a GAM.
+ * [Using `bam` to fit models in parallel](wiki/bam) -- for big, "information rich" models computation can be speeded-up using parallel processing.
 
 ## Known issues/problems
  * [``## Warning: matrix not positive definite`` messages](wiki/WarningMatrixNotPositiveDefinite)
