@@ -14,7 +14,7 @@ Parallelising computation using `bam` is useful in some situations but not in ot
 
 There are, of course, some disadvantages of this approach:
 
- * *only works with "information rich" models -- if you have a lot of zeros in your model, then this approach might not work
+ * *only works with "information rich" models* -- if you have a lot of zeros in your model, then this approach might not work
  * *no estimation of negative binomial parameters* -- only fixed $\theta$ models can be estimated.
  * *no extra shrinkage* -- not possible to use the `select=TRUE` option
  * *no GAMMs* -- no models based on GAMMs (structured random effects, correlation structures)
