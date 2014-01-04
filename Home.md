@@ -15,6 +15,7 @@ Pages in the wiki are listed below, according to theme. Please contact me if you
  * [What's new in `dsm` version 2?](http://dill.github.com/talks/dsm-2.pdf) -- talk given at CREEM, University of St Andrews, 2012
  * [Getting the latest version of `dsm`](wiki/LatestVersion)
  * Problems? For advice about DSM analyses and survey methodology try [the distance sampling e-mail list](https://www.jiscmail.ac.uk/cgi-bin/webadmin?A0=DISTANCE-SAMPLING). If you think you've found a bug in `dsm`, [you can report it on github](https://github.com/dill/dsm/issues).
+ * [(in)frequently asked questions](wiki/iFAQ) -- record of answers to questions I have recieved via e-mailthat may be of more general interest.
 
 ## Modelling particular kinds of data
  * [Dealing with unusual transect shapes](wiki/Weirdtransectshapes) -- what to do when your transects turn corners etc, including one-sided transects.
