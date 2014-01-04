@@ -1,6 +1,6 @@
 # (in)Frequently Asked Questions
 
-## Limiting observations from a fitted detection function
+## <a name="obs-limit"></a>Limiting observations from a fitted detection function
 
 *Question*: "Is it possible in `dsm` in R to use the global detection function limited to the observations for a specific strata? I found a post/response on the distance list that has a solution in Distance to use the "table for values" option to select the detection function for each sighting. Is it possible to do the same in R?"
 
