@@ -13,3 +13,32 @@ So, in general, how does one fit a detection function to all observations but th
 where `index` is a vector of the elements you want to keep.
 
 
+
+## <a name="ddf-objs"></a>Using `dsm` with arbitrary detection probabilities
+
+*Question*: Is it possible to use `dsm` with any probabilities of detection from any package not just using `Distance` or `mrds`?
+
+*Answer*: To use results from other software one simply has to "fake" the object that `dsm` expects to be passed to it.
+
+*Note: there are no guarantees with this approach, if this doesn't work then please e-mail me and I'll see if I can get somewhere. In general one shouldn't expect that any of the methods other than model fitting and prediction should work within `dsm`, certainly variance estimation will not work. It is not currently my intention to officially support any other detection function fitting packages but if you author such a package and are interested in compatibility, get in touch.*
+
+Code to fake a `ddf` object:
+
+```
+fake.ddf <- list()
+fake.ddf$meta.data <- list()
+
+# set the right and left truncation (left can be 0 for no left truncation)
+fake.ddf$meta.data$width <- 100 
+fake.ddf$meta.data$left <- 5
+
+# if the per-observation probabilities are stored in a vector
+# called probs... 
+fake.ddf$fitted <- probs
+# and the object IDs are stored in a vector called object.ids
+names(fake.ddf$fitted) <- object.ids
+```
+
+Note that the names of the fitted object are matched against the observation table (see `?dsm-data`), so cannot simply be a set of arbitrary numbers.
+
+
