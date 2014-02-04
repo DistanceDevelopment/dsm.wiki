@@ -41,4 +41,33 @@ names(fake.ddf$fitted) <- object.ids
 
 Note that the names of the fitted object are matched against the observation table (see `?dsm-data`), so cannot simply be a set of arbitrary numbers.
 
+So, as a concrete example, for the Mexico pantropical spotted dolphin data which is shipped with `dsm` (`mexdolphins`):
+
+```
+library(Distance)
+library(dsm)
+data(mexdolphins)
+
+# fit the model in the dsm way
+hr.model <- ds(mexdolphins$distdata, max(mexdolphins$distdata$distance),
+                 key = "hr", adjustment = NULL)
+mod1<-dsm(n~s(x,y), hr.model, mexdolphins$segdata, mexdolphins$obsdata)
+
+
+# if we didn't use ds()...
+probs <- hr.model$ddf$fitted
+object.ids <- names(hr.model$ddf$fitted)
+
+
+fake.ddf <- list()
+fake.ddf$meta.data <- list()
+fake.ddf$meta.data$width <- max(mexdolphins$distdata$distance)
+fake.ddf$meta.data$left <- 0
+fake.ddf$fitted <- probs
+names(fake.ddf$fitted) <- object.ids
+
+# this works!
+mod1<-dsm(n~s(x,y), fake.ddf, mexdolphins$segdata, mexdolphins$obsdata)
+```
+
 
