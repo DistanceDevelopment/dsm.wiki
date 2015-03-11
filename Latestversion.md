@@ -12,7 +12,7 @@ then install `dsm` from github:
 
 ```
 library(devtools)
-install_github("dsm","dill")
+install_github("dsm","DistanceDevelopment")
 ```
 
 Then you have a shiny new version of `dsm` on your computer.
