@@ -1,4 +1,9 @@
 
+This document has undergone considerable revision since 2014; an updated version can be found at
+
+http://distancesampling.org/R/vignettes/mexico-analysis.html
+
+***
 
 ### Spatial models for distance sampling data: recent developments and future directions
 
