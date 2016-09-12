@@ -6,9 +6,13 @@
 
 So, in general, how does one fit a detection function to all observations but then fit a DSM to a subset (say, in a strata)?
 
-*Answer*: This is relatively straight-forward. The easiest way of dealing with this is to take the fitted `ddf` object (using `Distance` or `mrds`) and remove the observations that you don't want. `dsm` only cares about the `$fitted` element of the detection function so the following code should work
+*Answer*: This is relatively straight-forward. The easiest way of dealing with this is to take the fitted `ddf` object (using `Distance` or `mrds`) and remove the observations that you don't want. `dsm` only cares about the `$fitted` element of the detection function so the following code should work if your detection function was fitted using `mrds`
 
     ddf.obj$fitted <- ddf.obj$fitted[index]
+
+or using the following if the detection function was fitted with `Distance`:
+
+    ddf.obj$ddf$fitted <- ddf.obj$ddf$fitted[index]
 
 where `index` is a vector of the elements you want to keep.
 
