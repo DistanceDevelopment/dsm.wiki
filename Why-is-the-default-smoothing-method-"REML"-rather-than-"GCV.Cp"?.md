@@ -12,7 +12,7 @@ Both REML and GCV try to do the same thing: make the smooths in your model just 
 
 This is best illustrated in this figure from Wood (2011) which shows the (log) smoothing parameter vs. REML and GCV. The ticks on the horizontal axis show where the optimum smoothing parameter lies for each example data set (profile of the REML/GCV criteria shown as lines). The REML ticks are close together and the lines all look similar. For GCV this is not the case.
 
-
+![reml score as a function of smoothing parameter](remlfigs/reml.png) ![gcv score as a function of smoothing parameter](remlfigs/gcv.png)
 
 # References
 
