@@ -1,4 +1,4 @@
-As of version XXXX `dsm` switched from using `method="GCV.Cp"` to `method="REML"` for smoothness selection. This change was after some serious experimentation by me (Dave Miller), discussion with the author of `mgcv` (Simon Wood) and review of available literature. The aim of this document is to outline why this change was made and why is was a good idea.
+As of version 2.2.14 `dsm` switched from using `method="GCV.Cp"` to `method="REML"` for smoothness selection. This change was after some serious experimentation by me (Dave Miller), discussion with the author of `mgcv` (Simon Wood) and review of available literature. The aim of this document is to outline why this change was made and why is was a good idea.
 
 The discussion below is relatively technical and readers may want to consult Simon Wood's excellent ["Generalized Additive Models: An Introduction with R"](https://www.crcpress.com/Generalized-Additive-Models-An-Introduction-with-R-Second-Edition/Wood/p/book/9781498728331) while reading.
 
@@ -16,7 +16,7 @@ This is best illustrated in this figure from Wood (2011) which shows the (log) s
 
 # Practice
 
-In practice I've analysed multiple datasets using both REML and GCV and in some cases have seen very different results when it comes to model and term selection. If GCV is prone to undersmoothing at finite sample sizes, then we will end up fitting models that are more wiggly than we want. Overfitting is surely something we want to avoid. It is not clear how many datasets (or what particular type of data) is vulnerable to this issue, but we (Distance Development Team) thought it best to switch to REML by default to avoid potential overfitting issues.
+In practice I've analysed multiple datasets using both REML and GCV and in some cases have seen very different results when it comes to model and term selection. If GCV is prone to undersmoothing at finite sample sizes, then we will end up fitting models that are more wiggly than we want. Overfitting is surely something we want to avoid. It is not clear how many datasets (or what particular type of data) is vulnerable to this issue, but we (Distance Development Team) thought it best to switch to REML by default to avoid potential overfitting and highly variable smoothing parameter estimates.
 
 
 # References
