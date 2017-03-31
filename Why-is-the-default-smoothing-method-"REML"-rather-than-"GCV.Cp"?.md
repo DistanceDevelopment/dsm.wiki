@@ -14,6 +14,11 @@ This is best illustrated in this figure from Wood (2011) which shows the (log) s
 
 ![reml score as a function of smoothing parameter](remlfigs/reml.png) ![gcv score as a function of smoothing parameter](remlfigs/gcv.png)
 
+# Practice
+
+In practice I've analysed multiple datasets using both REML and GCV and in some cases have seen very different results when it comes to model and term selection. If GCV is prone to undersmoothing at finite sample sizes, then we will end up fitting models that are more wiggly than we want. Overfitting is surely something we want to avoid. It is not clear how many datasets (or what particular type of data) is vulnerable to this issue, but we (Distance Development Team) thought it best to switch to REML by default to avoid potential overfitting issues.
+
+
 # References
 
 - Reiss, P.T. and Ogden, R.T. (2009) Smoothing parameter selection for a class of semiparametric linear models. Journal of the Royal Statistical Society: Series B (Statistical Methodology), 71, 505–523.
