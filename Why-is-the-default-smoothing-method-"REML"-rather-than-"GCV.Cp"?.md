@@ -1,4 +1,4 @@
-As of version 2.2.14 `dsm` switched from using `method="GCV.Cp"` to `method="REML"` for smoothness selection. This change was after some serious experimentation by me (Dave Miller), discussion with the author of `mgcv` (Simon Wood) and review of available literature. The aim of this document is to outline why this change was made and why is was a good idea.
+As of version 2.2.14 `dsm` switched from using `method="GCV.Cp"` to `method="REML"` for smoothness selection. This change was after some serious experimentation by me (Dave Miller), discussion with the author of `mgcv` (Simon Wood) and review of available literature. The aim of this document is to outline why this change was made and why it was a good idea.
 
 The discussion below is relatively technical and readers may want to consult Simon Wood's excellent ["Generalized Additive Models: An Introduction with R"](https://www.crcpress.com/Generalized-Additive-Models-An-Introduction-with-R-Second-Edition/Wood/p/book/9781498728331) while reading.
 
